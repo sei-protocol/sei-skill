@@ -71,8 +71,8 @@ seid tx staking redelegate <SRC_VALIDATOR> <DST_VALIDATOR> 500000usei \
 
 **Redelegation rules**:
 - Instant move — no unbonding wait
-- Destination validator cannot be re-redelegated for 7 days
-- Max 7 redelegations in progress per source and destination validator pair
+- You cannot redelegate out of the destination validator until the incoming redelegation's on-chain completion time passes (7 days for new redelegations)
+- Max 7 redelegations in progress per delegator, for each source and destination validator pair
 
 ---
 

@@ -44,7 +44,7 @@ Additional RPC providers: https://docs.sei.io/learn/rpc-providers
 | Network | Faucet |
 |---|---|
 | Testnet (atlantic-2) | https://atlantic-2.app.sei.io/faucet |
-| Testnet Discord | https://discord.gg/sei |
+| Testnet Discord | https://discord.gg/mCJU2ReWxe |
 
 ## Developer Tools
 
@@ -123,7 +123,7 @@ Additional RPC providers: https://docs.sei.io/learn/rpc-providers
 
 | Resource | URL |
 |---|---|
-| Polkachu snapshots | https://polkachu.com/tendermint_snapshots/sei |
+| Polkachu snapshots (⚠️ third-party — restoring one requires trusting the provider; prefer state sync) | https://polkachu.com/tendermint_snapshots/sei |
 | NodeJumper | https://nodejumper.io/sei |
 | State sync (testnet) | https://rpc-testnet.sei-apis.com |
 
@@ -131,7 +131,7 @@ Additional RPC providers: https://docs.sei.io/learn/rpc-providers
 
 | Channel | URL |
 |---|---|
-| Discord | https://discord.gg/sei |
+| Discord | https://discord.gg/mCJU2ReWxe |
 | Telegram (Tech Chat) | https://t.me/+KZdhZ1eE-G01NmZk |
 | X / Twitter | https://x.com/SeiNetwork |
 | Developer Forum | https://forum.sei.io |

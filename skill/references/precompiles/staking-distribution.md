@@ -285,7 +285,7 @@ console.log("Delegated 10 SEI to", validator);
 const usei = 10_000_000n; // 10 SEI = 10,000,000 usei
 const tx = await staking.undelegate(validator, usei);
 await tx.wait(1);
-// Unbonding period: 21 days
+// Unbonding period: 7 days. Read params().unbondingTime instead of hardcoding it.
 ```
 
 > **Precision note:** `delegate` uses `msg.value` (18 decimal wei); `undelegate` and `redelegate` take amounts in usei (6 decimals). This asymmetry is intentional — match the precompile signature exactly.
@@ -371,7 +371,7 @@ contract LiquidStakingVault is ERC20 {
 
 ## Key Notes
 
-- **Unbonding period**: 21 days — users cannot access undelegated tokens during this period
+- **Unbonding period**: 7 days since [SIP-7](https://github.com/sei-protocol/sips/blob/main/sips/sip-7.md) ([Proposal 131](https://seistream.app/proposals/131), November 30, 2026) — users cannot access undelegated tokens during this period. Read the current value in seconds from `params().unbondingTime`. Read each entry's `completionTime` from `unbondingDelegation()` instead of computing it, because entries created before Proposal 131 took effect still complete after 21 days
 - **Slashing**: validators can be slashed for downtime or double-signing; delegators share in slashing proportionally
 - **Rewards**: rewards accrue each block; claim anytime via Distribution precompile
 - **Validator addresses**: use `seivaloper1...` bech32 format for all validator address parameters

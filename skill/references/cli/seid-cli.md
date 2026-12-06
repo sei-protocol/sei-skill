@@ -330,7 +330,6 @@ For writes: sign first, then submit via `eth_sendRawTransaction`. Prefer a walle
 
 `seidb` is the SeiDB maintenance/analysis tool (built from `sei-db/tools/cmd/seidb`). Use it for inspecting on-disk state stores — not for chain queries. The commands below cover FlatKV analysis and hash-log inspection. As of v6.7.0 the fourth FlatKV bucket is named `misc` (it was `legacy` in v6.6).
 
-
 Since v6.8.0 the Docker image built from sei-chain's `Dockerfile` ships `seidb` at `/usr/bin/seidb` next to `seid` ([sei-chain#4488](https://github.com/sei-protocol/sei-chain/pull/4488)). Outside the container, build it from a sei-chain checkout with `CGO_ENABLED=0 go build -o seidb ./sei-db/tools/cmd/seidb`; it is pure Go and does not link libwasmvm.
 
 ### dump-flatkv
@@ -435,7 +434,7 @@ seidb evm-logical-digest --backend flatkv|memiavl|composite --db-dir <dir> --hei
 | `--list-limit` | | Inspect mode: maximum pairs to print with `--list`; `<=0` means unlimited | `1000` |
 | `--details` | | Inspect list mode: include backend-specific version metadata | `false` |
 | `--find-hash` | | 32-byte hex per-entry hash to hunt for; every entry whose `sha256(len(key)||key||len(val)||val)` matches is printed as `FOUND-HASH` | — |
-| `--json` | | Emit the digest or inspect report as one JSON object on stdout (narration goes to stderr), for scheduled digest checks (sei-chain#4255) | `false` |
+| `--json` | | Emit the digest or inspect report as one JSON object on stdout (narration goes to stderr), for scheduled digest checks | `false` |
 
 Notes:
 - The per-bucket accumulator is an order-independent XOR of `sha256(len(key)||key||len(val)||val)`, so it does not matter that flatkv iterates in pebble global order while memiavl is scanned by leaf index.

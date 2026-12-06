@@ -25,7 +25,7 @@ seid version
 ```
 
 Requirements:
-- Go 1.25.6 or later. The `go` line in `go.mod` at the tag you check out is authoritative; it has been `1.25.6` since v6.4.0. Run `go version` to confirm.
+- Go: the `go` line in `go.mod` at the tag you check out is authoritative. It is `1.27.3` for v6.8.x and `1.25.6` for v6.4.0 through v6.7.x. Go 1.27 cannot build v6.7.x or older releases (they pin `cockroachdb/swiss`), so building one of those, such as a frozen-node release, needs Go 1.25.6. Run `go version` to confirm.
 - If `seid` is not found after install: run `go env GOPATH` and ensure `$GOPATH/bin` is on `PATH`.
 
 ## Node Initialization

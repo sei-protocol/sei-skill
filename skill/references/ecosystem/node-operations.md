@@ -22,7 +22,7 @@ description: Running and maintaining Sei full nodes — node types, setup, state
 
 - Ubuntu 22.04 (recommended) or macOS
 - 16+ CPU cores, 256 GB DDR5 RAM, 2 TB NVMe SSD
-- Go 1.25.6 or later installed (the `go.mod` at the release tag is authoritative)
+- Go matching the `go` line in `go.mod` at the release tag: `1.27.3` for v6.8.x, `1.25.6` for v6.4.0–v6.7.x. Go 1.27 cannot build v6.7.x or older (they pin `cockroachdb/swiss`), so building a frozen-node release (v6.6.4, v6.7.5) needs Go 1.25.6.
 
 ### Build from Source
 

@@ -30,7 +30,7 @@ Public, community, and paid RPC endpoints for Sei. Use this as the source of tru
 | `https://rpc.sei-apis.com` | Cosmos Tendermint RPC | Native Cosmos RPC |
 | `https://rest.sei-apis.com` | Cosmos REST/LCD | Cosmos SDK REST |
 
-> **Cosmos gRPC removed:** `seid` no longer runs the Cosmos gRPC (port 9090) or gRPC-Web (port 9091) servers — the `[grpc]` and `[grpc-web]` config sections are gone and no gRPC endpoint is served. The former `grpcs://grpc.sei-apis.com:443` endpoint no longer serves native gRPC. Query over Cosmos REST/LCD (`https://rest.sei-apis.com`) or Tendermint RPC (`https://rpc.sei-apis.com`) instead.
+> **No Cosmos gRPC (since v6.8.0).** `seid` no longer runs the Cosmos gRPC (port 9090) or gRPC-Web (port 9091) server ([sei-chain#4570](https://github.com/sei-protocol/sei-chain/pull/4570)): the `[grpc]` and `[grpc-web]` sections are gone from `app.toml`, and the `--grpc.*` / `--grpc-web.*` start flags are accepted but ignored. The former `grpcs://grpc.sei-apis.com:443` endpoint no longer serves gRPC. Query over Cosmos REST/LCD (`https://rest.sei-apis.com`) or Tendermint RPC (`https://rpc.sei-apis.com`) instead.
 
 ### Community (free)
 
@@ -72,7 +72,7 @@ Testnet faucet: https://atlantic-2.app.sei.io/faucet (link via [networks.md](../
 Before wiring an endpoint into production:
 
 - [ ] Confirm it's the right network (testnet vs mainnet — chain IDs 1328 vs 1329).
-- [ ] Confirm protocol (EVM JSON-RPC vs Cosmos Tendermint vs gRPC). They are different APIs.
+- [ ] Confirm protocol (EVM JSON-RPC vs Cosmos Tendermint RPC vs Cosmos REST). They are different APIs. Cosmos gRPC is gone since v6.8.0.
 - [ ] Test rate limits with a representative load: `for i in {1..50}; do curl ...; done`.
 - [ ] Test from your production region; latency varies.
 - [ ] Test archive features if you need historical state (`eth_getBalance` with old block).
@@ -162,6 +162,8 @@ The following methods are also **registered but explicitly unsupported** on Sei 
 
 > RPS limits change frequently; benchmark against your actual load before launch.
 
+A self-hosted node rate-limits too. Since v6.8.0 ([sei-chain#4403](https://github.com/sei-protocol/sei-chain/pull/4403)) `seid` limits each client IP by default: EVM JSON-RPC (`[evm]` in `app.toml`: `rate_limiting_enabled = true`, `ip_rate_limit_rps = 200`, `ip_rate_limit_burst = 200`, `batch_request_limit = 100`) and CometBFT RPC (`[rpc]` in `config.toml`: `rate-limiting-enabled = true`, `ip-rate-limit-rps = 200`, `ip-rate-limit-burst = 400`). Over-budget requests get HTTP `429` `too many requests`. Config files written by v6.7 set `rate_limiting_enabled = false` explicitly, so an upgraded node keeps the old behaviour until you change it. Behind a load balancer, set `trusted_proxy_cidrs` (`[evm]`) and `trusted-proxy-cidrs` (`[rpc]`), or every client shares the proxy's budget. See [node-operations.md](node-operations.md).
+
 ## WebSocket endpoints
 
 For event subscriptions:
@@ -178,6 +180,8 @@ Most paid providers offer WSS on their dedicated tier. Don't rely on a single WS
 For backfilling subgraphs or doing historical analytics, you need archive RPC (full state at any past block). Free public endpoints typically don't support this; use a paid archive provider or self-host.
 
 Self-hosting archive: see [node-operations.md](node-operations.md). Disk requirements are 5-10× a pruned full node.
+
+An archive node on the current release does not reproduce everything below an upgrade height. Since v6.8.0 a node runs `eth_call` and `debug_trace*` at any height with its current precompiles ([sei-chain#4551](https://github.com/sei-protocol/sei-chain/pull/4551) removed the per-height copies), and the v6.8 upgrade deleted the `feegrant`, `oracle`, `tokenfactory`, and IBC stores, so queries for them fail with `no such store: <name>` at every height. Route those heights to frozen nodes instead: v6.7.5 serves heights from the v6.7 upgrade up to the v6.8 upgrade, v6.6.4 serves heights below the v6.7 upgrade. See "Freeze Height" in [node-operations.md](node-operations.md).
 
 ## Sei-specific notes
 

@@ -180,9 +180,11 @@ SeiDB has two layers: **State Commit (SC)** — a memiavl Merkle tree that holds
   ```toml
   [state-commit]
   # Ignored while sc-write-mode-enable-auto is true (the default).
-  # Valid: memiavl_only (default), migrate_evm, evm_migrated, migrate_all_but_bank,
-  # all_migrated_but_bank, migrate_bank, flatkv_only, auto. (test_only_dual_write
-  # is test-only — never in production.) There is NO sc-read-mode and NO
+  # Valid since v6.8.0: memiavl_only (default), migrate_evm, evm_migrated,
+  # migrate_cosmos, flatkv_only, auto. (test_only_dual_write is test-only —
+  # never in production.) v6.7's migrate_all_but_bank, all_migrated_but_bank,
+  # and migrate_bank became migrate_cosmos and now fail with "invalid write
+  # mode". There is NO sc-read-mode and NO
   # sc-enable-lattice-hash key; the evm_lattice app-hash handling is internal.
   sc-write-mode = "memiavl_only"
   # Only to pin an explicit mode — a pinned node does not follow the
@@ -191,7 +193,7 @@ SeiDB has two layers: **State Commit (SC)** — a memiavl Merkle tree that holds
   ```
 
   The migration is staged: `migrate_evm` drains EVM data in the background and settles at `evm_migrated`; later modes migrate the remaining modules.
-- **Giga Executor** (`[giga_executor] enabled`) is a *separate* feature — an evmone-based EVM interpreter for throughput. Don't conflate it with Giga Storage.
+- **Giga Executor** (`[giga_executor]`: `enabled` and `occ_enabled`, both default `true`) is a *separate* feature: an EVM execution path for throughput that runs go-ethereum's interpreter, optionally with OCC parallel execution. It is not evmone-based; v6.8.0 deleted the unused evmone code ([sei-chain#4117](https://github.com/sei-protocol/sei-chain/pull/4117)). Don't conflate it with Giga Storage.
 
 > Minimum gas price, block gas limit, and SSTORE/storage gas are governance-adjustable — confirm live values at https://docs.sei.io/evm/differences-with-ethereum, and set `minimum-gas-prices` at or above the mainnet floor (`0usei` is local-dev only).
 
@@ -262,10 +264,35 @@ Both fields are read through the AppOptions/viper keys `evm.trace_allowed_tracer
 | `26656` | TCP | P2P — must be open to join the network |
 | `26657` | TCP | Tendermint RPC |
 | `1317` | TCP | Cosmos REST API |
-| `9090` | TCP | gRPC |
 | `8545` | TCP | EVM JSON-RPC (HTTP) |
 | `8546` | TCP | EVM JSON-RPC (WebSocket) |
 | `26660` | TCP | Prometheus metrics (disabled by default) |
+
+v6.8.0 removed the Cosmos gRPC (`9090`) and gRPC-Web (`9091`) servers ([sei-chain#4570](https://github.com/sei-protocol/sei-chain/pull/4570)). The `[grpc]` and `[grpc-web]` sections are gone from `app.toml`, and `--grpc.*` / `--grpc-web.*` start flags are accepted but ignored. Frozen nodes on v6.7.x or older still serve gRPC on `9090`.
+
+### RPC rate limiting (v6.8.0+)
+
+Since v6.8.0 ([sei-chain#4403](https://github.com/sei-protocol/sei-chain/pull/4403)) both RPC planes limit each client IP by default:
+
+```toml
+# app.toml
+[evm]
+rate_limiting_enabled = true
+ip_rate_limit_rps = 200
+ip_rate_limit_burst = 200
+batch_request_limit = 100    # each batch element costs one token
+
+# config.toml
+[rpc]
+rate-limiting-enabled = true
+ip-rate-limit-rps = 200
+ip-rate-limit-burst = 400
+```
+
+- Over-budget requests get HTTP `429` with `too many requests`.
+- Config files written by v6.7 set `rate_limiting_enabled = false` and `rate-limiting-enabled = false` explicitly, so a node upgraded with its old files keeps rate limiting off. Files that omit the keys get the defaults above.
+- Behind a load balancer or reverse proxy, list the proxy CIDRs in `trusted_proxy_cidrs` (`[evm]`) and `trusted-proxy-cidrs` (`[rpc]`). Otherwise every client behind the proxy shares one budget.
+- Raise the limits (or disable them) on a node you load-test against; see [performance-testing.md](../contracts/performance-testing.md).
 
 ---
 
@@ -329,6 +356,18 @@ sudo systemctl restart seid
 
 ---
 
+## v6.8 upgrade: removed modules and history
+
+Both networks have applied the `v6.8` upgrade (height `245131382` on pacific-1, `282577035` on atlantic-2). It removed the oracle, tokenfactory, and vesting modules ([sei-chain#4319](https://github.com/sei-protocol/sei-chain/pull/4319), [#4536](https://github.com/sei-protocol/sei-chain/pull/4536), [#4328](https://github.com/sei-protocol/sei-chain/pull/4328)) and deleted the retired `feegrant`, `oracle`, `tokenfactory`, `capability`, `ibc`, and `transfer` stores. On a v6.8 node:
+
+- A query for any deleted store fails with `no such store: <name>` at every height, including heights before the upgrade.
+- `eth_call` and `debug_trace*` run with the current precompiles at every height; the per-height precompile copies were removed ([sei-chain#4551](https://github.com/sei-protocol/sei-chain/pull/4551)).
+- Oracle and tokenfactory transactions still decode, so historical blocks replay, but new ones fail validation before any fee is charged.
+
+For results that match the chain below the upgrade height, route those heights to frozen nodes (next section). The upgrade migrates the data directory in place: do not start a v6.7 binary on a directory that v6.8 has migrated, and build a v6.7 frozen node from data taken below the upgrade height.
+
+---
+
 ## Freeze Height (`--freeze-height` / `freeze-height`)
 
 Stops the node **before executing** a target block while **continuing to serve RPC** (the process and gRPC/JSON-RPC servers keep running). Unlike `halt-height`, which gracefully shuts the node down, freeze mode keeps the node alive and queryable at `freeze-height - 1`.
@@ -358,7 +397,7 @@ To serve historical EVM JSON-RPC from frozen nodes behind one endpoint, put [fro
 ### Validation constraints (startup fails if violated)
 
 - `freeze-height` **cannot be combined with `halt-height` or `halt-time`**.
-- `--freeze-height` **cannot be used with grpc-only mode**.
+- `--freeze-height` **cannot be used with grpc-only mode** (`--grpc-only` exists only on the v6.7.x and older releases that frozen nodes run; v6.8.0 removed it).
 - **Full nodes only** — not supported in validator or seed mode (`mode = "validator"` / `mode = "seed"` in `config.toml`).
 - **Not supported with Autobahn** (fails if `autobahn-config-file` is set).
 - Must **not exceed `MaxInt64`** (`9223372036854775807`).

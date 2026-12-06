@@ -213,8 +213,8 @@ All transaction commands require a funded key in the local keyring (`--from`).
 ### Commands
 
 ```bash
-# Associate a Sei address with an EVM address
-seid tx evm native-associate <custom-message> --from <name> -y
+# Associate the --from key's Sei and EVM addresses (a Cosmos tx: see the note below)
+seid tx evm native-associate "associate" --from <name> --chain-id <chain-id> --fees <amount>usei
 
 # Send native SEI (amount in wei)
 seid tx evm send <to-evm-addr> <amount-wei> --from <name> --gas-fee-cap <cap> --gas-limit <limit>
@@ -233,6 +233,8 @@ seid tx evm call-precompile <precompile-name> <method> [args...]
 ```
 
 Available precompile names: `distribution`, `json`, `p256`, `staking`. See [EVM Precompiles](https://docs.sei.io/evm/precompiles) for method signatures.
+
+`seid tx evm associate-address` and its `sei_associate` RPC were removed in v6.7.0. `native-associate` takes exactly one argument, any message string, and submits a Cosmos `MsgAssociate`, so it uses Cosmos tx flags (`--chain-id`, `--fees`, `--node`) instead of `--evm-rpc`. Since v6.7.0 the message handler rejects it with `MsgAssociate is deprecated`, but the ante handler links every Cosmos signer's addresses before the message runs, and that write is kept, so the key ends up associated anyway. Any other Cosmos or EVM transaction signed by the key does the same. Confirm with `seid q evm evm-addr <sei1...>`.
 
 ## Node Start (`seid start`)
 

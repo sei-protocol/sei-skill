@@ -161,7 +161,7 @@ struct Metadata {
 }
 ```
 
-Note: `spendableBalances` takes the account as an `address` (EVM address, which must be associated); pagination methods accept an empty `bytes` page key for the first page and return `nextKey` for the next page.
+Note: `spendableBalances` takes the account as an `address`. Since v6.8.0 an unassociated address resolves to its cast Sei address, as `balance` does, and only the zero address reverts (`invalid addr`); on v6.7 the address had to be associated ([sei-chain#4528](https://github.com/sei-protocol/sei-chain/pull/4528)). Pagination methods accept an empty `bytes` page key for the first page and return `nextKey` for the next page.
 
 ```solidity
 struct Coin {
@@ -229,7 +229,7 @@ interface ICosmWasm {
 }
 ```
 
-`execute_batch` is still in the ABI but has been disabled ([sei-chain#4066](https://github.com/sei-protocol/sei-chain/pull/4066)); calls revert with `wasmd execute_batch is disabled`. Use one `execute` call per message.
+`execute_batch` is still in the ABI but has been disabled since v6.7 ([sei-chain#4074](https://github.com/sei-protocol/sei-chain/pull/4074)); calls revert with `wasmd execute_batch is disabled`. Use one `execute` call per message.
 
 ---
 

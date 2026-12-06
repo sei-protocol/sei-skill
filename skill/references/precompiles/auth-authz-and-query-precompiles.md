@@ -74,6 +74,8 @@ Interface `IUpgrade`. Methods:
 - `appliedPlan(string name)` → `int64 height` — block height the named upgrade was applied, `0` if never applied (no error).
 - `moduleVersions(string moduleName)` → `ModuleVersion[]{string name, uint64 version}` — empty `moduleName` returns all modules; a specific name returns one entry and reverts if the module is unknown.
 
+v6.8.0 removed `upgradedConsensusState(int64)` with the rest of the upgraded-IBC-client state ([sei-chain#4340](https://github.com/sei-protocol/sei-chain/pull/4340)); the ABI now has only the three methods above.
+
 ## Example (ethers.js v6)
 
 These methods are new in v6.7, so the example uses human-readable ABI fragments rather than a packaged ABI that may predate them:

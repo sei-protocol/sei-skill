@@ -1,6 +1,6 @@
 ---
 title: Tokens on Sei
-description: SEI denominations, ERC20/ERC721/ERC1155 on Sei, CW20/CW721 legacy status, TokenFactory native tokens, and token standards overview.
+description: SEI denominations, ERC20/ERC721/ERC1155 on Sei, CW20/CW721 legacy status, legacy TokenFactory denoms (module removed in v6.8.0), and token standards overview.
 ---
 
 # Tokens on Sei
@@ -99,11 +99,9 @@ USDC on Sei is a native ERC20 — no pointer or bridging step needed.
 |---|---|
 | CW20 token | ERC20 token |
 | CW721 NFT | ERC721 NFT |
-| Native denom | Native denom (TokenFactory) |
+| TokenFactory denom (`factory/...`) | ERC20 token (tokenfactory was removed in v6.8.0) |
 
-> **EVM pointer creation is disabled.** The pointer precompile is retired, and transactions that previously created pointers now revert with `pointer precompile is retired; EVM pointer creation is disabled`. The CLI commands and governance proposals that registered pointers have been removed (`seid tx evm register-evm-pointer`, `seid tx evm call-precompile pointer addNativePointer`, `seid query evm pointer`, `seid tx evm add-cw-erc20-pointer`, and the `AddERC*/AddCW*Pointer` proposal types).
-
-For existing CW20/CW721 tokens there is **no longer any way to create a new pointer** to make them accessible in EVM wallets — new tokens should be deployed natively as ERC20/ERC721. Only pointers registered before the retirement remain live and readable.
+> **Pointer creation is retired (v6.8.0).** Calls to the Pointer precompile revert with `pointer precompile is retired; EVM pointer creation is disabled`, and the `seid tx evm register-evm-pointer` / `register-cw-pointer` / `add-erc-native-pointer` commands are gone. A CW20/CW721 or native denom without a pointer cannot get one now. Pointers created earlier keep working and can still be looked up; see [pointers/overview.md](../pointers/overview.md).
 
 ## Native Denoms
 
@@ -113,7 +111,7 @@ Native tokens (not smart contracts) that live in the Cosmos bank module:
 |---|---|---|
 | SEI | `usei` | Gas token, staking |
 | IBC USDC | `ibc/...` | Arrived via IBC from Noble, etc.; IBC is now closed, so no new inbound and no route out |
-| Factory tokens | `factory/<addr>/<subdenom>` | Created via TokenFactory |
+| Factory tokens | `factory/<addr>/<subdenom>` | Legacy. The tokenfactory module was removed in v6.8.0, so nothing can create, mint, or administer them; existing balances still move through the bank module ([token-factory.md](../pointers/token-factory.md)) |
 
 ## Token Visibility by Wallet Type
 
@@ -138,15 +136,6 @@ contract MyToken is ERC20 {
         // function decimals() public pure override returns (uint8) { return 6; }
     }
 }
-```
-
-For native TokenFactory tokens:
-```bash
-# Set metadata before registering ERC20 pointer
-seid tx bank set-denom-metadata \
-  --denom factory/sei1.../MYTOKEN \
-  --name "My Token" --symbol "MTK" --decimals 6 \
-  --from my-key --fees 20000usei
 ```
 
 ## Checking Token Balances

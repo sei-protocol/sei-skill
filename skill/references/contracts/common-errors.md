@@ -105,11 +105,9 @@ STAKING.delegate{value: 1 ether}(validatorAddr);
 **Cause**: Calling a precompile from a contract without `payable` when the precompile requires value.  
 **Fix**: Ensure the calling function is `payable` and forwards `msg.value`.
 
-
-
 ### `pointer precompile is retired; EVM pointer creation is disabled`
-**Cause**: EVM pointer creation has been retired. The pointer precompile at `0x…100b` stays registered so its `addNativePointer`, `addCW20Pointer`, `addCW721Pointer`, and `addCW1155Pointer` selectors still decode, but every call now reverts with this reason. The removed `seid tx evm register-evm-pointer`, `seid tx evm call-precompile pointer addNativePointer`, `seid tx evm add-cw-erc20-pointer`, and the pointer governance proposals (`AddERCNativePointer`/`AddERCNativePointerProposalV2`, `AddERCCW20/721/1155Pointer`, `AddCWERC20/721/1155Pointer`) all fail the same way — proposals now return `ErrPointerProposalDeprecated`.  
-**Fix**: None — there is no retry, flag, or workaround that re-enables creation. Do not attempt to create a new pointer of any kind. Pointers registered before the retirement remain live and readable: their registry entries, versions, and `seid query evm pointer`-equivalent lookups (via the pointerview precompile at `0x…100A`) are unchanged, and their deployed ERC20/721/1155 contracts keep working. Only creation of new pointers is disabled.
+**Cause**: Since v6.8.0 every call to the Pointer precompile (`0x000000000000000000000000000000000000100B`: `addNativePointer`, `addCW20Pointer`, `addCW721Pointer`, `addCW1155Pointer`) reverts with this reason ([sei-chain#4230](https://github.com/sei-protocol/sei-chain/pull/4230)). The pointer-creation commands (`seid tx evm register-evm-pointer`, `register-cw-pointer`, `add-erc-native-pointer`) are gone, and pointer governance proposals fail with `pointer governance proposals are deprecated`.  
+**Fix**: None; no new pointer can be created. Deploy the token as an ERC20/721/1155 directly. Pointers created before v6.8.0 keep working, and lookups still work through the PointerView precompile (`0x000000000000000000000000000000000000100A`) and `seid q evm pointer`.
 
 ### `JSON precompile: path not found`
 **Cause**: `extractAs*` function given a JSON path that doesn't exist in the input.  

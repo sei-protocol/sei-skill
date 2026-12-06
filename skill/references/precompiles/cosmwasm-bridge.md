@@ -15,7 +15,7 @@ description: Addr, Bank, CosmWasm, Pointer, and PointerView precompiles for cros
 | CosmWasm | `0x0000000000000000000000000000000000001002` | Execute CW contracts from EVM |
 | Addr | `0x0000000000000000000000000000000000001004` | Address conversion + account association |
 | IBC | `0x0000000000000000000000000000000000001009` | **Do not use** — IBC closed both directions; `transfer` reverts |
-| Pointer | `0x000000000000000000000000000000000000100B` | Register pointer contracts |
+| Pointer | `0x000000000000000000000000000000000000100B` | Retired in v6.8.0; every call reverts |
 | PointerView | `0x000000000000000000000000000000000000100A` | Query pointer registrations |
 
 ---
@@ -245,12 +245,11 @@ To move native SEI, factory tokens, or existing `ibc/...` denoms between the EVM
 
 ## Pointer Precompile (`0x100B`)
 
-**This precompile is retired — EVM pointer creation is disabled.** The precompile stays registered at `0x100B` with its original ABI so the four creation selectors still decode, but every call reverts with `pointer precompile is retired; EVM pointer creation is disabled`. No pointer of any kind can be created. See [pointers/overview.md](../pointers/overview.md) for context.
+**Retired in v6.8.0.** The precompile stays registered with its ABI, but every call reverts with `pointer precompile is retired; EVM pointer creation is disabled` ([sei-chain#4230](https://github.com/sei-protocol/sei-chain/pull/4230)), so no pointer of any kind can be created:
 
 ```solidity
 interface IPointer {
-    // ALL of these now revert with:
-    //   "pointer precompile is retired; EVM pointer creation is disabled"
+    // Every method reverts: "pointer precompile is retired; EVM pointer creation is disabled"
     function addCW20Pointer(string memory cwAddr) external returns (address ret);
     function addCW721Pointer(string memory cwAddr) external returns (address ret);
     function addCW1155Pointer(string memory cwAddr) external returns (address ret);
@@ -258,19 +257,7 @@ interface IPointer {
 }
 ```
 
-These methods formerly created EVM-side pointers (ERC pointers for CW tokens, plus native-denom pointers); they no longer do. Transactions that previously created pointers now revert.
-
-All associated tooling has been removed as well:
-
-- The `seid tx evm register-evm-pointer CW20|CW721|CW1155|NATIVE <addr>` CLI subcommand is removed.
-- The `seid tx evm call-precompile pointer addNativePointer <name>` path is removed.
-- The `seid query evm pointer NATIVE|CW20|CW721|CW1155 <name/addr>` query commands are removed.
-- The `seid tx evm add-cw-erc20-pointer ...` governance proposal command is removed, along with all pointer-related governance proposal types (`AddERCNativePointer`, `AddERCCW20/721/1155Pointer`, `AddCWERC20/721/1155Pointer`, `AddERCNativePointerProposalV2`). Those proposal types still decode (gov keeps a proposal in state once its vote has ended) but every one refuses both submission and execution with `pointer governance proposals are deprecated`.
-- The built-in pointer Solidity contracts (`CW20ERC20Pointer`, `CW721ERC721Pointer`, `CW1155ERC1155Pointer`, `NativeSeiTokensERC20`) and their precompile interfaces have been removed from the contracts source.
-
-The reverse direction — creating a CosmWasm wrapper (CW20/CW721/CW1155) around an ERC20/721/1155 token — was already retired: the `MsgRegisterPointer` handler always fails with `ErrRegisterPointerDeprecated` (`MsgRegisterPointer is deprecated`).
-
-**Pointers registered before the retirement remain live and readable** — their registry entries, versions, and queries are unchanged, `AssociateContractAddress` still gives such a wrapper an EVM address, and the PointerView precompile (`0x100A`) still returns them — but no new ones of any kind can be created.
+The other creation paths are gone too: the `seid tx evm register-evm-pointer`, `register-cw-pointer`, and `add-erc-native-pointer` commands, `MsgRegisterPointer` (fails with `MsgRegisterPointer is deprecated`), and pointer governance proposals (fail with `pointer governance proposals are deprecated`). Pointers created before v6.8.0 keep working; look them up with PointerView (below) or `seid q evm pointer`. See [pointers/overview.md](../pointers/overview.md).
 
 ---
 

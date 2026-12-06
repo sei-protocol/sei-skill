@@ -42,8 +42,8 @@ This Skill covers three overlapping domains. Use it when the user asks for:
 - EVM smart contract development on Sei (Solidity, Hardhat, Foundry)
 - Using Sei precompiles (Staking, Governance, Distribution, JSON, P256, and the v6.7 query precompiles: Auth, Authz, Evidence, Mint, Params, Slashing, Upgrade); the Oracle precompile is retired — queries revert, so point users to third-party oracles
 - CosmWasm bridge precompiles (Addr, Bank, CosmWasm, Pointer, PointerView; IBC is closed)
-- Pointer contracts and cross-VM asset bridging (ERC20↔CW20, ERC721↔CW721, ERC20↔native)
-- Token creation (ERC20/721/1155, TokenFactory native denoms)
+- Pointer contracts and cross-VM asset bridging (ERC20↔CW20, ERC721↔CW721, ERC20↔native; new pointers can't be created since v6.8.0)
+- Token creation (ERC20/721/1155; the TokenFactory module was removed in v6.8.0)
 - Contract verification on Seiscan
 - Performance / load testing against the OCC scheduler
 - OCC-aware contract design (parallelization-friendly storage layouts)
@@ -152,7 +152,7 @@ Always be explicit about:
 - Contracts: Foundry (`forge build`, `forge test`) or Hardhat (`npx hardhat compile`, `npx hardhat test`)
 - Frontend: `@sei-js/precompiles` for precompile ABIs, `@sei-js/sei-global-wallet` for wallet connection
 - Precompiles: `ethers.Contract` or Viem `getContract` with ABI + address from `@sei-js/precompiles`
-- CLI: `seid` for Cosmos-side operations (staking, tokenfactory, governance)
+- CLI: `seid` for Cosmos-side operations (staking, governance)
 
 ### 4. Test before mainnet
 - Unit test: `forge test` (Foundry) or `npx hardhat test` (Hardhat)
@@ -185,7 +185,7 @@ When implementing changes, provide:
 - **Sei-specific gas optimization:** [contracts/gas-optimization-sei.md](references/contracts/gas-optimization-sei.md)
 - **Account abstraction (ERC-4337):** [contracts/account-abstraction.md](references/contracts/account-abstraction.md)
 - **Upgradeable contracts:** [contracts/upgradeability.md](references/contracts/upgradeability.md)
-- **Tokens (ERC standards, TokenFactory, denoms):** [contracts/tokens.md](references/contracts/tokens.md)
+- **Tokens (ERC standards, denoms, legacy TokenFactory denoms):** [contracts/tokens.md](references/contracts/tokens.md)
 - **Security checklist (Sei-specific + Solidity):** [contracts/security.md](references/contracts/security.md)
 - **Common errors & fixes:** [contracts/common-errors.md](references/contracts/common-errors.md)
 - **Precompile quick start (full address table):** [precompiles/overview.md](references/precompiles/overview.md)
@@ -195,7 +195,7 @@ When implementing changes, provide:
 - **JSON + P256 precompiles:** [precompiles/json-p256.md](references/precompiles/json-p256.md)
 - **CosmWasm bridge precompiles:** [precompiles/cosmwasm-bridge.md](references/precompiles/cosmwasm-bridge.md)
 - **Pointer contracts:** [pointers/overview.md](references/pointers/overview.md)
-- **TokenFactory + native tokens:** [pointers/token-factory.md](references/pointers/token-factory.md)
+- **TokenFactory (removed in v6.8.0) and existing `factory/` denoms:** [pointers/token-factory.md](references/pointers/token-factory.md)
 - **Migrate from Ethereum:** [migration/from-ethereum.md](references/migration/from-ethereum.md)
 - **Migrate from Solana:** [migration/from-solana.md](references/migration/from-solana.md)
 

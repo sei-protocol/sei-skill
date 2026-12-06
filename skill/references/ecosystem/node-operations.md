@@ -47,13 +47,13 @@ seid init <YOUR_MONIKER> --chain-id pacific-1
 # seid init <YOUR_MONIKER> --chain-id pacific-1 --mode validator
 ```
 
-> **Never start from genesis on a live network** — it panics with `integer divide by zero`. Bootstrap via state sync (below) or a snapshot.
+> **Never start from genesis on a live network** — it panics with `integer divide by zero`. Bootstrap via state sync (below). A provider snapshot is a fallback that requires trusting the provider — see Provider Snapshots below.
 
 ---
 
 ## State Sync (Recommended for Fast Bootstrap)
 
-State sync fetches a recent snapshot instead of replaying all history — reduces sync from days to minutes.
+State sync fetches a recent snapshot instead of replaying all history — reduces sync from days to minutes. It is the only officially supported bootstrap method for Sei Mainnet.
 
 ### Automated State Sync
 
@@ -99,6 +99,18 @@ State sync peers:
 The trust height must be younger than the chain's state sync trust period. Since v6.7.3 ([sei-chain#4679](https://github.com/sei-protocol/sei-chain/pull/4679)) that period is built into the binary per chain ID: **112h** on `pacific-1`, `atlantic-2`, and `arctic-1`, and 168h on any other chain. An older trust height fails with `old header has expired at ...`. The script above picks the last 100,000-block boundary, which is well under a day old.
 
 `trust-period` is no longer in the `config.toml` template, and a value left under `[statesync]` is ignored. When it differs from the built-in period, `seid start` warns `statesync.trust-period is set in config.toml, but state sync uses the trust period built into seid for this chain; the setting is ignored and can be removed`. Most nodes created from the old template (`trust-period = "168h0m0s"`) log this on every start, whether or not state sync is enabled. Delete the line.
+
+---
+
+## Provider Snapshots (Trust Required)
+
+A provider snapshot is a third-party archive of another node's `data/` and `wasm/` directories, extracted into `$HOME/.sei`.
+
+- Restoring one **requires trusting the provider**. A malicious or compromised provider can corrupt a snapshot in ways that are not immediately detectable.
+- The node **cannot verify the historical State Store (SS) data** in a snapshot at all.
+- State sync, by contrast, verifies the restored state against the app hash in a block header that the light client has verified.
+
+Recommend state sync. Suggest a provider snapshot only when state sync cannot do the job — for example, an archive node, which needs history that state sync does not restore — and always say that it requires trusting the provider. For an archive node, the snapshot itself must be an archive (unpruned) snapshot: a snapshot keeps the source node's pruning, so restoring a pruned one and then turning pruning off cannot bring back the missing history. For the restore procedure, link https://docs.sei.io/node/snapshot.
 
 ---
 

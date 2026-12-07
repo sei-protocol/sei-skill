@@ -105,6 +105,10 @@ STAKING.delegate{value: 1 ether}(validatorAddr);
 **Cause**: Calling a precompile from a contract without `payable` when the precompile requires value.  
 **Fix**: Ensure the calling function is `payable` and forwards `msg.value`.
 
+### `pointer precompile is retired; EVM pointer creation is disabled`
+**Cause**: Since v6.8.0 every call to the Pointer precompile (`0x000000000000000000000000000000000000100B`: `addNativePointer`, `addCW20Pointer`, `addCW721Pointer`, `addCW1155Pointer`) reverts with this reason ([sei-chain#4230](https://github.com/sei-protocol/sei-chain/pull/4230)). The pointer-creation commands (`seid tx evm register-evm-pointer`, `register-cw-pointer`, `add-erc-native-pointer`) are gone, and pointer governance proposals fail with `pointer governance proposals are deprecated`.  
+**Fix**: None; no new pointer can be created. Deploy the token as an ERC20/721/1155 directly. Pointers created before v6.8.0 keep working, and lookups still work through the PointerView precompile (`0x000000000000000000000000000000000000100A`) and `seid q evm pointer`.
+
 ### `JSON precompile: path not found`
 **Cause**: `extractAs*` function given a JSON path that doesn't exist in the input.  
 **Fix**: Validate JSON structure before passing to precompile. Use try/catch.
@@ -208,10 +212,7 @@ Existing `ibc/...` balances are **not** stuck: they remain in the bank module an
 
 ### `IBC denom not recognized`
 **Cause**: A consumer doesn't know what an `ibc/HASH` denom represents. These denoms still exist and are still valid on Sei.  
-**Fix**: Query the denom trace — this is a local query and still works:
-```bash
-seid q ibc-transfer denom-trace <IBC_HASH> --node https://rpc.sei-apis.com
-```
+**Fix**: A current node can't resolve it: v6.7 removed `seid q ibc-transfer denom-trace`, and the v6.8 upgrade deleted the IBC stores. Look the hash up in an asset list or block explorer, or query the v6.6.4 frozen node, the only release that still serves IBC queries (see [ibc-bridging.md](../ecosystem/ibc-bridging.md)).
 
 ---
 

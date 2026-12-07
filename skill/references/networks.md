@@ -14,12 +14,15 @@ description: Network information for Sei mainnet and testnet — chain IDs, RPC 
 | EVM RPC | `https://evm-rpc.sei-apis.com` | `https://evm-rpc-testnet.sei-apis.com` |
 | Cosmos RPC | `https://rpc.sei-apis.com` | `https://rpc-testnet.sei-apis.com` |
 | REST/LCD | `https://rest.sei-apis.com` | `https://rest-testnet.sei-apis.com` |
-| gRPC | `https://grpc.sei-apis.com` | `https://grpc-testnet.sei-apis.com` |
 | WebSocket (EVM) | `wss://evm-ws.sei-apis.com` | `wss://evm-ws-testnet.sei-apis.com` |
 | Explorer | https://seiscan.io | https://testnet.seiscan.io |
 | Faucet | N/A | https://atlantic-2.app.sei.io/faucet |
 
 > **Default: always use testnet** unless the user explicitly requests mainnet.
+
+> **No Cosmos gRPC.** v6.8.0 removed the Cosmos gRPC and gRPC-Web servers from `seid` (ports 9090/9091, [sei-chain#4570](https://github.com/sei-protocol/sei-chain/pull/4570)), and `grpc.sei-apis.com` no longer serves gRPC. Use REST/LCD or Cosmos RPC for Cosmos-side queries.
+
+> **Giga testnet.** `giga-testnet-1` (EVM chain ID `1330`, RPC `https://rpc.giga-testnet-1.platform.sei.io`) is a separate, temporary EVM-only chain for testing Sei Giga. It can be reset, has no Cosmos endpoints, and serves only part of the EVM JSON-RPC (no `sei_*` methods). See [docs.sei.io/giga/rpc-methods](https://docs.sei.io/giga/rpc-methods). Everything else in this skill targets pacific-1 and atlantic-2.
 
 ## RPC Provider Ecosystem
 

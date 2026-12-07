@@ -18,10 +18,10 @@ Precompiles are fixed-address contracts deployed by the Sei protocol that expose
 | Staking | `0x0000000000000000000000000000000000001005` | Delegate/undelegate/redelegate SEI |
 | Governance | `0x0000000000000000000000000000000000001006` | Vote, submit proposals, deposit |
 | Distribution | `0x0000000000000000000000000000000000001007` | Claim staking rewards |
-| Oracle | `0x0000000000000000000000000000000000001008` | ❌ Retired (shut off July 2026) — queries revert; use a third-party oracle |
+| Oracle | `0x0000000000000000000000000000000000001008` | ❌ Retired (shut off July 2026; module removed in v6.8.0) — every call reverts with `oracle precompile is retired; oracle data queries are disabled`; use a third-party oracle |
 | IBC | `0x0000000000000000000000000000000000001009` | **Do not use** — IBC is disabled in both directions; `transfer` cannot succeed |
 | PointerView | `0x000000000000000000000000000000000000100A` | Query pointer registrations |
-| Pointer | `0x000000000000000000000000000000000000100B` | Register pointer contracts |
+| Pointer | `0x000000000000000000000000000000000000100B` | ❌ Retired in v6.8.0 — every call reverts with `pointer precompile is retired; EVM pointer creation is disabled`; existing pointers still work (look them up with PointerView) |
 | Solo | `0x000000000000000000000000000000000000100C` | Claim/migrate legacy CW20 and CW721 tokens to EVM |
 | Auth | `0x000000000000000000000000000000000000100D` | Query accounts, account numbers, auth params (v6.7+) |
 | Authz | `0x000000000000000000000000000000000000100E` | Query authz grants (v6.7+) |

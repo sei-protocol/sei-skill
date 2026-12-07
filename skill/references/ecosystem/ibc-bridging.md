@@ -41,11 +41,7 @@ seid q params subspace ibc OutboundEnabled --node https://rpc.sei-apis.com
 
 What is closed is the **redemption path**: there is no way to send an `ibc/...` asset back to its origin chain, and no way for a new one to arrive.
 
-Resolving what a denom represents still works — that is a local query, not a transfer:
-
-```bash
-seid q ibc-transfer denom-trace <IBC_HASH> --node https://rpc.sei-apis.com
-```
+Resolving what an `ibc/<hash>` denom represents no longer works on a current node. v6.7 removed the IBC query commands (`seid q ibc-transfer denom-trace` is gone), and the v6.8 upgrade deleted the `capability`, `ibc`, and `transfer` stores, so a v6.8 node answers IBC store queries with `no such store`. The v6.6.4 frozen node is the only release that still serves IBC queries (see "Freeze Height" in [node-operations.md](node-operations.md)); otherwise use an asset list or block explorer to map the hash to its origin.
 
 ## What is no longer possible
 

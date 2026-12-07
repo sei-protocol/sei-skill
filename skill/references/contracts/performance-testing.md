@@ -1,6 +1,6 @@
 ---
 title: Performance & Load Testing on Sei
-description: How to load-test contracts on Sei testnet, mirror sei-chain's loadtest harness for parallel-execution stress testing, and measure throughput against the 12.5M gas-per-block budget at 400ms blocks.
+description: How to load-test contracts on Sei testnet, how Sei's own load tools (sei-load, evmonly-loadtest) relate to parallel-execution stress testing, and measure throughput against the 12.5M gas-per-block budget at 400ms blocks.
 ---
 
 # Performance & Load Testing on Sei
@@ -107,16 +107,18 @@ After the test, query block traces and count how many transactions reverted from
 
 Use a community indexer (Goldsky, Dune) to aggregate this — see [indexers.md](../ecosystem/indexers.md).
 
-## sei-chain loadtest harness
+## Sei's own load tools
 
-The official `sei-chain/loadtest` directory contains tools the Sei team uses for protocol-level benchmarking. It's not packaged for end users, but the patterns are educational:
+sei-chain v6.8.0 deleted its old `loadtest/` client ([sei-chain#4585](https://github.com/sei-protocol/sei-chain/pull/4585)); the Sei team now drives load with [sei-load](https://github.com/sei-protocol/sei-load), a CLI for load-testing JSON-RPC transaction scenarios. Neither is packaged for end users. Build your own loadtest in TypeScript with viem (above): same shape, easier to iterate.
 
-- **`evm_loadtest`** — multi-worker EVM tx blast that mirrors the worker pattern above.
-- **`occ_tests`** — unit tests for the OCC scheduler with synthetic conflict patterns.
+`giga/evmonly/cmd/evmonly-loadtest` in sei-chain benchmarks the EVM-only (Giga) executor itself. It feeds synthetic transfer, ERC20, and snapshot-revert blocks straight into the executor over disk-backed Giga storage, with no chain, mempool, RPC, or contract of yours involved, so use it to study executor and OCC throughput, not to test a contract:
 
-Source: https://github.com/sei-protocol/sei-chain/tree/main/loadtest
+```bash
+make build-evmonly-loadtest                        # writes ./build/evmonly-loadtest
+./build/evmonly-loadtest --blocks=1000 --txs-per-block=1000
+```
 
-You don't need to fork it. Build your own loadtest in TypeScript with viem (above) — same shape, easier to iterate.
+The stores live in a temporary directory removed on exit. `--storage-dir=<dir>` keeps them; a second run against a populated directory fails at genesis commit, so give each kept run a fresh directory.
 
 ## Common bottlenecks discovered by load testing
 
@@ -127,6 +129,7 @@ You don't need to fork it. Build your own loadtest in TypeScript with viem (abov
 | Long-tail p99 latency | Mempool fill from low gas price | Use ≥ 50 gwei (Sei minimum) |
 | Gas usage spikes mid-test | Storage growth (cold→warm transitions) | Pre-warm state in test setup, or accept the cost |
 | Tests pass on testnet, fail on mainnet | SSTORE costs 72k on both networks | Run gas-report on both targets; budget for the higher cost |
+| Requests fail with HTTP `429` `too many requests` | The node's per-IP RPC rate limit, on by default since v6.8.0 (200 req/s on EVM JSON-RPC) | Spread load across endpoints, or on a node you run raise `ip_rate_limit_rps` / `ip_rate_limit_burst` or set `rate_limiting_enabled = false` (see [node-operations.md](../ecosystem/node-operations.md)) |
 
 ## Gas profiling
 

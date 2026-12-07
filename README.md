@@ -8,8 +8,8 @@ This skill provides AI coding assistants with deep knowledge of the Sei ecosyste
 
 ### Contracts — smart contracts and tooling
 - **EVM Contracts**: Foundry + Hardhat setup, deployment, fork testing
-- **Precompiles**: All 11 Sei precompiles (Staking, Governance, Bank, Addr, Pointer, P256, etc.; Oracle and IBC are retired/closed)
-- **Pointer Contracts**: Cross-VM asset bridging between EVM and Cosmos
+- **Precompiles**: All 11 Sei precompiles (Staking, Governance, Bank, Addr, Pointer, P256, etc.; Oracle, Pointer, and IBC are retired/closed)
+- **Pointer Contracts**: Cross-VM asset bridging between EVM and Cosmos (lookups; creation retired in v6.8.0)
 - **Verification**: Seiscan (Sourcify) verification flows for Foundry and Hardhat
 - **Performance**: Load testing, OCC-aware design, Sei-specific gas optimization
 - **Account abstraction (ERC-4337)**: Pimlico, Particle, smart-account flows
@@ -29,7 +29,7 @@ This skill provides AI coding assistants with deep knowledge of the Sei ecosyste
 - **DeFi integrations**: DragonSwap, Yei, Takara, Saphyre, Pyth oracles, USDC
 - **Bridges**: LayerZero V2 (OFT), Wormhole, Axelar, CCTP, ThirdWeb (IBC is closed in both directions)
 - **RPC endpoints**: public, community, paid SaaS providers with failover patterns
-- **Oracles**: Chainlink, Pyth (+ VRF), API3, RedStone, native oracle precompile
+- **Oracles**: Chainlink, Pyth (+ VRF), API3, RedStone (the native oracle precompile is retired)
 - **Indexers**: The Graph, Goldsky, Dune Analytics, Moralis, Goldrush
 - **Participation roles**: validator, RPC provider, indexer operator, oracle relayer
 - **Grants**: Sei Foundation Grants, Ecosystem Fund, Creator Fund
@@ -164,7 +164,7 @@ skill/
     │   ├── gas-optimization-sei.md       # SSTORE costs, calldata, multicall
     │   ├── account-abstraction.md        # ERC-4337 with Pimlico, Particle
     │   ├── upgradeability.md             # UUPS, Transparent, Beacon, Diamond
-    │   ├── tokens.md                     # SEI denominations, ERC standards, TokenFactory
+    │   ├── tokens.md                     # SEI denominations, ERC standards, legacy TokenFactory
     │   ├── security.md                   # Sei-specific + standard Solidity checklist
     │   └── common-errors.md              # Error → cause → solution
     │
@@ -235,7 +235,7 @@ Once installed, your AI assistant automatically uses this skill when you ask abo
 ```
 "How do I stake SEI from a Solidity contract?"
 "Use the governance precompile to vote on a proposal"
-"Create a pointer contract for my ERC20 token"
+"Does my CW20 token have an ERC20 pointer?"
 "How does the dual address system work?"
 ```
 

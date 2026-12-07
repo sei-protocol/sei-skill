@@ -242,15 +242,14 @@ forge snapshot            # creates .gas-snapshot file
 forge snapshot --check    # compare against existing snapshot (CI usage)
 ```
 
-## Testing Pointer Contract Registration
+## Looking Up Pointer Contracts
+
+Pointer creation was retired in v6.8.0 (`register-evm-pointer` is gone and the Pointer precompile reverts), so a test can only use a pointer that already exists. Look one up before relying on it:
 
 ```bash
-# Register an ERC20 pointer for a CW20 contract (Cosmos-side CLI)
-seid tx evm register-evm-pointer CW20 <CW20_CONTRACT_ADDRESS> \
-  --from <KEY_NAME> \
-  --chain-id atlantic-2 \
-  --node https://rpc-testnet.sei-apis.com \
-  --fees 40000usei
+# ERC20 pointer for a CW20 contract, if one was registered before v6.8.0
+seid q evm pointer CW20 <CW20_CONTRACT_ADDRESS> \
+  --node https://rpc-testnet.sei-apis.com
 ```
 
 ## Common Issues

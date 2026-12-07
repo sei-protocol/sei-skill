@@ -98,6 +98,20 @@ function redelegateWithAuthorization(
 
 The full interface (also `validator`, `validatorDelegations`, `unbondingDelegation`, `redelegations`, `historicalInfo`, `pool`, `params`, `createValidator`, `editValidator`) is in sei-chain at `precompiles/staking/Staking.sol`.
 
+### `redelegations` filters (v6.8.0+)
+
+Since v6.8.0 ([sei-chain#4527](https://github.com/sei-protocol/sei-chain/pull/4527)), `redelegations(string delegator, string srcValidator, string dstValidator, bytes nextKey)` accepts only the filter combinations the staking module can answer:
+
+| `delegator` | `srcValidator` | `dstValidator` | Returns |
+|---|---|---|---|
+| set | set | set | That delegator's redelegations from `srcValidator` to `dstValidator` |
+| `""` | set | `""` | Every redelegation away from `srcValidator` |
+| set | `""` | `""` | Every redelegation of that delegator |
+
+Any other combination, including `delegator` with `srcValidator` but no `dstValidator`, or no filter at all, reverts with `unsupported redelegations filter: set delegator, srcValidator and dstValidator; srcValidator only; or delegator only`.
+
+The same release runs every Staking view method on a branched context, as the other precompiles already did, so a view or static call cannot persist state.
+
 ### Events
 
 ```solidity

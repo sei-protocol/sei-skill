@@ -177,6 +177,20 @@ Supported types:
 
 Note: `pointee` does not support `CW1155` or `ERC1155`.
 
+These lookups still work for pointers registered before v6.8.0. Creating new pointers is retired; see the list below and [pointers/overview.md](../pointers/overview.md).
+
+### Command groups removed in v6.8.0
+
+`seid` v6.8.0 has no command for any of these. For the module-backed ones the chain also rejects the transactions:
+
+- `seid q oracle` / `seid tx oracle`: the oracle module ([sei-chain#4319](https://github.com/sei-protocol/sei-chain/pull/4319)). Use a third-party oracle; see [oracles.md](../ecosystem/oracles.md).
+- `seid q tokenfactory` / `seid tx tokenfactory`: the tokenfactory module ([sei-chain#4536](https://github.com/sei-protocol/sei-chain/pull/4536)). See [token-factory.md](../pointers/token-factory.md).
+- `seid tx vesting`: the vesting module ([sei-chain#4328](https://github.com/sei-protocol/sei-chain/pull/4328)). The upgrade rewrote the remaining vesting accounts as base accounts.
+- `seid tx evm register-evm-pointer`, `register-cw-pointer`, and `add-erc-native-pointer`: pointer creation is retired ([sei-chain#4198](https://github.com/sei-protocol/sei-chain/pull/4198), [#4230](https://github.com/sei-protocol/sei-chain/pull/4230)).
+- `seid tx evm deploy-wsei`: a CLI helper, removed with its bundled WSEI artifacts ([sei-chain#4288](https://github.com/sei-protocol/sei-chain/pull/4288)). It sent an ordinary contract deployment, so the chain still accepts one made with other tooling, but use the deployed WSEI contract; see [integration-defi.md](../ecosystem/integration-defi.md).
+
+Oracle and tokenfactory messages still decode, so historical blocks replay, but a new one fails validation with `oracle module is deprecated` or `tokenfactory module is deprecated` before any fee is charged.
+
 ### Transaction Lookup
 
 ```bash
@@ -254,7 +268,7 @@ seid start --freeze-height <uint64>
 Constraints:
 - Must not exceed `MaxInt64`.
 - Cannot be combined with `--halt-height`/`halt-height` or `--halt-time`/`halt-time`.
-- Cannot be combined with grpc-only mode (`--grpc-only`).
+- Cannot be combined with grpc-only mode (`--grpc-only`). This applies to the v6.7.x and earlier releases that frozen nodes run; v6.8.0 removed grpc-only mode with the gRPC server.
 - State sync is disabled under freeze mode and falls back to block sync.
 - Full nodes only: not supported in validator or seed mode, or with Autobahn.
 - The target height must not be below the chain's initial height, and the application, block store, and state store must not have reached it yet — otherwise the node refuses to start.
@@ -321,7 +335,9 @@ For writes: sign first, then submit via `eth_sendRawTransaction`. Prefer a walle
 ### Sei-Specific JSON-RPC Behaviour
 
 - **Finality:** `safe`, `finalized`, and `latest` are equivalent on Sei (instant single-block finality).
-- **Proofs:** Sei stores state in SeiDB state-commit (SC), a memiavl-based tree, not Merkle Patricia Tries. The legacy IAVL backend has been fully removed and SeiDB SC is mandatory — a node started with `sc-enable = false` panics with `SeiDB state-commit (SC) must be enabled; IAVL backend has been fully deprecated`. Proofs from Cosmos-side queries are IAVL-style (memiavl) proofs, not Merkle Patricia Trie proofs.
+- **Proofs:** Sei stores state in SeiDB state-commit (SC), a memiavl-based tree, not Merkle Patricia Tries. The legacy IAVL backend has been fully removed and SeiDB SC is mandatory — a node started with `sc-enable = false` panics with `SeiDB state-commit (SC) must be enabled; IAVL backend has been fully deprecated`. Proofs from Cosmos-side queries are IAVL-style (memiavl) proofs, not Merkle Patricia Trie proofs. Since v6.8.0 a node rejects ABCI `/store` queries with `prove=true` (code 37, `feature not supported`) unless the operator sets the temporary override `state-commit.sc-enable-state-proof = true` ([sei-chain#4573](https://github.com/sei-protocol/sei-chain/pull/4573)); light clients that always request proofs fail against a default node.
+- **`milliTimestamp` (v6.8.0+):** block objects from `eth_getBlockByNumber` / `eth_getBlockByHash` and `newHeads` notifications carry `milliTimestamp`, the block time in Unix milliseconds as a hex quantity (BEP-520 style). `timestamp` stays in whole seconds, so consecutive Sei blocks often share it. Order blocks by `number`, and use `milliTimestamp` for sub-second timing.
+- **Historical `eth_call` / `debug_trace*` (v6.8.0+):** a node runs them with its current precompiles at every height ([sei-chain#4551](https://github.com/sei-protocol/sei-chain/pull/4551)). For results that match the chain below the v6.8 upgrade height, query a frozen node for that height (see "Freeze Height" in [node-operations.md](../ecosystem/node-operations.md)).
 - **`eth_getProof` is not supported** (since v6.7.0, [sei-chain#3926](https://github.com/sei-protocol/sei-chain/pull/3926)): it returns `-32000` `eth_getProof is not supported yet; please reach out to the Sei Labs if you need this endpoint`.
 - **Filter limits:** Open-ended log queries return up to 10,000 logs; closed-range queries cover up to 2,000 blocks.
 - **Legacy `sei_*` methods:** As of v6.7.0 only three remain, all deprecated: `sei_getSeiAddress`, `sei_getEVMAddress`, `sei_getCosmosTx` (EVM HTTP only). The `sei2_*` namespace and every other `sei_*` method (block/receipt/count getters, filters, logs, `sei_getTransactionReceipt`, `sei_sign`, `sei_associate`) were removed ([sei-chain#3912](https://github.com/sei-protocol/sei-chain/pull/3912), [#3924](https://github.com/sei-protocol/sei-chain/pull/3924), [#3927](https://github.com/sei-protocol/sei-chain/pull/3927), [#3945](https://github.com/sei-protocol/sei-chain/pull/3945)); the `sei_traceBlockBy*ExcludeTraceFail` endpoints were removed in v6.6.0. Use standard `eth_*` / `debug_*` methods.
@@ -332,6 +348,8 @@ For writes: sign first, then submit via `eth_sendRawTransaction`. Prefer a walle
 ## seidb Tool
 
 `seidb` is the SeiDB maintenance/analysis tool (built from `sei-db/tools/cmd/seidb`). Use it for inspecting on-disk state stores — not for chain queries. The commands below cover FlatKV analysis and hash-log inspection. As of v6.7.0 the fourth FlatKV bucket is named `misc` (it was `legacy` in v6.6).
+
+Since v6.8.0 the Docker image built from sei-chain's `Dockerfile` ships `seidb` at `/usr/bin/seidb` next to `seid` ([sei-chain#4488](https://github.com/sei-protocol/sei-chain/pull/4488)). Outside the container, build it from a sei-chain checkout with `CGO_ENABLED=0 go build -o seidb ./sei-db/tools/cmd/seidb`; it is pure Go and does not link libwasmvm.
 
 ### dump-flatkv
 

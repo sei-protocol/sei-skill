@@ -15,7 +15,7 @@ description: Addr, Bank, CosmWasm, Pointer, and PointerView precompiles for cros
 | CosmWasm | `0x0000000000000000000000000000000000001002` | Execute CW contracts from EVM |
 | Addr | `0x0000000000000000000000000000000000001004` | Address conversion + account association |
 | IBC | `0x0000000000000000000000000000000000001009` | **Do not use** — IBC closed both directions; `transfer` reverts |
-| Pointer | `0x000000000000000000000000000000000000100B` | Register pointer contracts |
+| Pointer | `0x000000000000000000000000000000000000100B` | Retired in v6.8.0; every call reverts |
 | PointerView | `0x000000000000000000000000000000000000100A` | Query pointer registrations |
 
 ---
@@ -161,7 +161,7 @@ struct Metadata {
 }
 ```
 
-Note: `spendableBalances` takes the account as an `address` (EVM address, which must be associated); pagination methods accept an empty `bytes` page key for the first page and return `nextKey` for the next page.
+Note: `spendableBalances` takes the account as an `address`. Since v6.8.0 an unassociated address resolves to its cast Sei address, as `balance` does, and only the zero address reverts (`invalid addr`); on v6.7 the address had to be associated ([sei-chain#4528](https://github.com/sei-protocol/sei-chain/pull/4528)). Pagination methods accept an empty `bytes` page key for the first page and return `nextKey` for the next page.
 
 ```solidity
 struct Coin {
@@ -245,26 +245,19 @@ To move native SEI, factory tokens, or existing `ibc/...` denoms between the EVM
 
 ## Pointer Precompile (`0x100B`)
 
-Register pointer contracts to bridge EVM ↔ Cosmos tokens. See [pointers/overview.md](../pointers/overview.md) for the full workflow.
+**Retired in v6.8.0.** The precompile stays registered with its ABI, but every call reverts with `pointer precompile is retired; EVM pointer creation is disabled` ([sei-chain#4230](https://github.com/sei-protocol/sei-chain/pull/4230)), so no pointer of any kind can be created:
 
 ```solidity
 interface IPointer {
-    // Create an ERC20 pointer for a CW20 contract
+    // Every method reverts: "pointer precompile is retired; EVM pointer creation is disabled"
     function addCW20Pointer(string memory cwAddr) external returns (address ret);
-
-    // Create an ERC721 pointer for a CW721 contract
     function addCW721Pointer(string memory cwAddr) external returns (address ret);
-
-    // Create an ERC1155 pointer for a CW1155 contract
     function addCW1155Pointer(string memory cwAddr) external returns (address ret);
-
-    // Create an ERC20 pointer for a native Cosmos denom (the denom must have bank metadata;
-    // otherwise its pointer can only be set by governance proposal)
     function addNativePointer(string memory token) external returns (address ret);
 }
 ```
 
-The ABI marks these methods `payable`, but every one rejects a non-zero `msg.value`. The precompile only creates EVM-side pointers; there are no `register*` methods and no ERC20→CW20 / ERC721→CW721 registration through it.
+The other creation paths are gone too: the `seid tx evm register-evm-pointer`, `register-cw-pointer`, and `add-erc-native-pointer` commands, `MsgRegisterPointer` (fails with `MsgRegisterPointer is deprecated`), and pointer governance proposals (fail with `pointer governance proposals are deprecated`). Pointers created before v6.8.0 keep working; look them up with PointerView (below) or `seid q evm pointer`. See [pointers/overview.md](../pointers/overview.md).
 
 ---
 

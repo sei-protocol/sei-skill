@@ -1,6 +1,6 @@
 ---
 title: Pointer Contracts
-description: How Sei's pointer contract system bridges EVM and Cosmos token standards — registration, types, and cross-VM interoperability patterns.
+description: How Sei's pointer contracts make one asset visible to both EVM and Cosmos wallets, how to look up existing pointers, and why no new pointers can be created since v6.8.0.
 ---
 
 # Pointer Contracts
@@ -13,83 +13,30 @@ EVM wallets (MetaMask, Rabby) can only see ERC20/ERC721 tokens. Cosmos wallets (
 
 When an ERC20 token has a registered pointer, it gets a corresponding CW20 interface on the Cosmos side. When a native Sei token has a registered pointer, it gets an ERC20 address that MetaMask can display and interact with.
 
-## One Pointer Per Contract
+## Pointer creation is retired (v6.8.0)
 
-Each smart contract is limited to **one** associated pointer contract. This:
-- Prevents conflicts (no two ERC20s claiming to represent the same CW20)
-- Provides authenticity — the registered pointer is the canonical bridge
-- Is enforced on-chain — attempting to register a second pointer will fail
+No new pointer of any kind can be created on Sei since v6.8.0. Existing pointers keep working, and you can still look them up (below).
+
+- The Pointer precompile (`0x000000000000000000000000000000000000100B`) stays registered, but every call to `addNativePointer`, `addCW20Pointer`, `addCW721Pointer`, or `addCW1155Pointer` reverts with `pointer precompile is retired; EVM pointer creation is disabled` ([sei-chain#4230](https://github.com/sei-protocol/sei-chain/pull/4230)).
+- `seid tx evm register-evm-pointer`, `register-cw-pointer`, and `add-erc-native-pointer` are gone from `seid`.
+- CosmWasm wrappers for EVM tokens are retired too: `MsgRegisterPointer` fails with `MsgRegisterPointer is deprecated` ([sei-chain#4198](https://github.com/sei-protocol/sei-chain/pull/4198)).
+- Pointer governance proposals fail with `pointer governance proposals are deprecated`.
+
+For a new token, deploy an ERC20/ERC721/ERC1155 directly. A CW20/CW721 or native denom that has no pointer by now will not get one.
 
 ## Pointer Types
+
+Each original asset has at most one pointer of each type. `seid q evm pointer` looks up every type below; the PointerView precompile covers only `NATIVE`, `CW20`, `CW721`, and `CW1155`:
 
 | From | To | Pointer Type |
 |---|---|---|
 | CW20 contract | ERC20 pointer | `CW20` |
 | CW721 contract | ERC721 pointer | `CW721` |
+| CW1155 contract | ERC1155 pointer | `CW1155` |
 | Native denom (e.g., factory/...) | ERC20 pointer | `NATIVE` |
 | ERC20 contract | CW20 pointer | `ERC20` |
 | ERC721 contract | CW721 pointer | `ERC721` |
-
-## Registering Pointers via CLI
-
-```bash
-# Register an ERC20 pointer for a CW20 contract
-seid tx evm register-evm-pointer CW20 <CW20_CONTRACT_ADDRESS> \
-  --from <KEY_NAME> \
-  --chain-id atlantic-2 \
-  --node https://rpc-testnet.sei-apis.com \
-  --fees 40000usei
-
-# Register an ERC721 pointer for a CW721 contract
-seid tx evm register-evm-pointer CW721 <CW721_CONTRACT_ADDRESS> \
-  --from <KEY_NAME> \
-  --chain-id atlantic-2 \
-  --node https://rpc-testnet.sei-apis.com \
-  --fees 40000usei
-
-# Register an ERC20 pointer for a native denom (e.g., factory/sei1.../mytoken)
-seid tx evm register-evm-pointer NATIVE <DENOM> \
-  --from <KEY_NAME> \
-  --chain-id atlantic-2 \
-  --node https://rpc-testnet.sei-apis.com \
-  --fees 40000usei
-
-# Register a CW20 pointer for an ERC20 contract
-seid tx evm register-cosmos-pointer ERC20 <ERC20_ADDRESS> \
-  --from <KEY_NAME> \
-  --chain-id atlantic-2 \
-  --node https://rpc-testnet.sei-apis.com \
-  --fees 40000usei
-```
-
-## Registering Pointers via Solidity
-
-For programmatic registration (e.g., in a factory contract):
-
-```solidity
-pragma solidity ^0.8.28;
-
-interface IPointer {
-    // The ABI marks these payable, but a non-zero msg.value reverts.
-    function addNativePointer(string memory token) external returns (address ret);
-    function addCW20Pointer(string memory cwAddr) external returns (address ret);
-    function addCW721Pointer(string memory cwAddr) external returns (address ret);
-    function addCW1155Pointer(string memory cwAddr) external returns (address ret);
-}
-
-contract TokenFactory {
-    address constant POINTER = 0x000000000000000000000000000000000000100B;
-
-    function createTokenWithPointer(string memory denom) external {
-        // Register ERC20 pointer for an existing native denom. The denom must have bank
-        // metadata; otherwise its pointer can only be set by governance proposal.
-        address pointerAddr = IPointer(POINTER).addNativePointer(denom);
-        emit PointerCreated(denom, pointerAddr);
-    }
-
-    event PointerCreated(string denom, address pointer);
-}
-```
+| ERC1155 contract | CW1155 pointer | `ERC1155` |
 
 ## Querying Existing Pointers
 
@@ -110,6 +57,8 @@ seid q evm pointer ERC20 <ERC20_ADDRESS> \
 ```
 
 ### Via PointerView Precompile
+
+PointerView (`0x000000000000000000000000000000000000100A`) has `getNativePointer`, `getCW20Pointer`, `getCW721Pointer`, and `getCW1155Pointer`. Each takes the denom or `sei1...` contract address and returns `(address addr, uint16 version, bool exists)`; an unregistered asset returns `exists = false` instead of reverting.
 
 ```typescript
 import { POINTERVIEW_PRECOMPILE_ADDRESS, POINTERVIEW_PRECOMPILE_ABI } from '@sei-js/precompiles';
@@ -151,7 +100,6 @@ When a user with Compass (Cosmos) sends a CW20 pointer token to an EVM address:
 
 ## Important Notes
 
-- **One pointer per contract** — you cannot register two ERC20 pointers for the same CW20
+- **One pointer per asset and type** — an asset that already has a pointer keeps that one canonical address
 - **Pointer is canonical** — the registered pointer is the official EVM interface; users should not use unregistered wrappers
-- **Registration fee** — there is a small protocol fee in SEI to prevent spam
-- **CosmWasm deprecated** — per SIP-3, CW20/CW721 token creation is deprecated; prefer creating native denoms via TokenFactory and registering ERC20 pointers for them
+- **CosmWasm deprecated** — per SIP-3, CW20/CW721 token creation is deprecated, and v6.8.0 removed tokenfactory and pointer creation; deploy new tokens as ERC20/ERC721/ERC1155

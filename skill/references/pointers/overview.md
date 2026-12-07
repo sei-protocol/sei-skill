@@ -26,7 +26,7 @@ For a new token, deploy an ERC20/ERC721/ERC1155 directly. A CW20/CW721 or native
 
 ## Pointer Types
 
-Each original asset has at most one pointer of each type. These are the types that `seid q evm pointer` and the PointerView precompile look up:
+Each original asset has at most one pointer of each type. `seid q evm pointer` looks up every type below; the PointerView precompile covers only `NATIVE`, `CW20`, `CW721`, and `CW1155`:
 
 | From | To | Pointer Type |
 |---|---|---|

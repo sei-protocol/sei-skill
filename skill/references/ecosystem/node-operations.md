@@ -270,7 +270,9 @@ Both fields are read through the AppOptions/viper keys `evm.trace_allowed_tracer
 
 v6.8.0 removed the Cosmos gRPC (`9090`) and gRPC-Web (`9091`) servers ([sei-chain#4570](https://github.com/sei-protocol/sei-chain/pull/4570)). The `[grpc]` and `[grpc-web]` sections are gone from `app.toml`, and `--grpc.*` / `--grpc-web.*` start flags are accepted but ignored. Frozen nodes on v6.7.x or older still serve gRPC on `9090`.
 
-### RPC rate limiting (v6.8.0+)
+---
+
+## RPC rate limiting (v6.8.0+)
 
 Since v6.8.0 ([sei-chain#4403](https://github.com/sei-protocol/sei-chain/pull/4403)) both RPC planes limit each client IP by default:
 
@@ -358,7 +360,7 @@ sudo systemctl restart seid
 
 ## v6.8 upgrade: removed modules and history
 
-Both networks have applied the `v6.8` upgrade (height `245131382` on pacific-1, `282577035` on atlantic-2). It removed the oracle, tokenfactory, and vesting modules ([sei-chain#4319](https://github.com/sei-protocol/sei-chain/pull/4319), [#4536](https://github.com/sei-protocol/sei-chain/pull/4536), [#4328](https://github.com/sei-protocol/sei-chain/pull/4328)) and deleted the retired `feegrant`, `oracle`, `tokenfactory`, `capability`, `ibc`, and `transfer` stores. On a v6.8 node:
+Both networks have applied the `v6.8` upgrade: height `245131382` on pacific-1 and `282577035` on atlantic-2, as the upgrade module reports (`curl -s https://rest.sei-apis.com/cosmos/upgrade/v1beta1/applied_plan/v6.8 | jq -r .height`; testnet: `https://rest-testnet.sei-apis.com`). It removed the oracle, tokenfactory, and vesting modules ([sei-chain#4319](https://github.com/sei-protocol/sei-chain/pull/4319), [#4536](https://github.com/sei-protocol/sei-chain/pull/4536), [#4328](https://github.com/sei-protocol/sei-chain/pull/4328)) and deleted the retired `feegrant`, `oracle`, `tokenfactory`, `capability`, `ibc`, and `transfer` stores. On a v6.8 node:
 
 - A query for any deleted store fails with `no such store: <name>` at every height, including heights before the upgrade.
 - `eth_call` and `debug_trace*` run with the current precompiles at every height; the per-height precompile copies were removed ([sei-chain#4551](https://github.com/sei-protocol/sei-chain/pull/4551)).

@@ -5,7 +5,7 @@ description: Sei's tokenfactory module, which created native factory/ denoms, wa
 
 # TokenFactory (removed in v6.8.0)
 
-Sei had a tokenfactory module that let any account create a native denom of the form `factory/<creator>/<subdenom>`, mint and burn it, set its metadata, and change its admin. The v6.8 upgrade removed it ([sei-chain#4536](https://github.com/sei-protocol/sei-chain/pull/4536)): its store, params, CLI, query and Msg services, and every CosmWasm binding except `burn_tokens` are gone. Both networks have applied v6.8 (pacific-1 at height `245131382`, atlantic-2 at `282577035`).
+Sei had a tokenfactory module that let any account create a native denom of the form `factory/<creator>/<subdenom>`, mint and burn it, set its metadata, and change its admin. The v6.8 upgrade removed it ([sei-chain#4536](https://github.com/sei-protocol/sei-chain/pull/4536)): its store, params, CLI, query and Msg services, and every CosmWasm binding except `burn_tokens` are gone. Both networks have applied v6.8 (pacific-1 at height `245131382`, atlantic-2 at `282577035`; read them from `/cosmos/upgrade/v1beta1/applied_plan/v6.8` on each network's REST endpoint).
 
 **For a new token, deploy an ERC20** (see [contracts/tokens.md](../contracts/tokens.md)). It works in EVM wallets directly, with no pointer.
 

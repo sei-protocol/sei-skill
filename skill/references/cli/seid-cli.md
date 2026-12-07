@@ -213,8 +213,8 @@ All transaction commands require a funded key in the local keyring (`--from`).
 ### Commands
 
 ```bash
-# Associate a Sei address with an EVM address
-seid tx evm associate-address [optional-priv-key-hex] --from <name> --evm-rpc <url>
+# Associate the --from key's Sei and EVM addresses (any tx the key signs does this; see the note below)
+seid tx evm native-associate "associate" --from <name> --chain-id <chain-id> --fees <amount>usei --node <cosmos-rpc>
 
 # Send native SEI (amount in wei)
 seid tx evm send <to-evm-addr> <amount-wei> --from <name> --gas-fee-cap <cap> --gas-limit <limit>
@@ -233,6 +233,10 @@ seid tx evm call-precompile <precompile-name> <method> [args...]
 ```
 
 Available precompile names: `distribution`, `json`, `p256`, `staking`. See [EVM Precompiles](https://docs.sei.io/evm/precompiles) for method signatures.
+
+`seid tx evm associate-address` and its `sei_associate` RPC were removed in v6.7.0. The simplest way to associate a key is any ordinary transaction it signs, Cosmos or EVM (for example a small `seid tx bank send` to itself): the ante handler links the signer's Sei and EVM addresses when the transaction passes ante processing (fee, sequence, and signature checks). This needs an account with a single secp256k1 key: `UpdateSigners` (sei-chain `app/ante/cosmos_checktx.go`) derives the EVM address from the signer's public key and skips multisig and other key types, so those accounts are not associated this way.
+
+`native-associate` takes exactly one argument, any message string, and submits a Cosmos `MsgAssociate`, so it uses Cosmos tx flags (`--chain-id`, `--fees`, `--node`) instead of `--evm-rpc`. Since v6.7.0 its handler rejects the message with `MsgAssociate is deprecated` (codespace `evm`, code 2), so the included transaction shows that non-zero code. The association still lands in that case, because `CosmosDeliverTxAnte` links the signers and DeliverTx writes the ante changes before it runs the messages (sei-chain `app/ante/cosmos_delivertx.go`, `app/legacyabci/deliver_tx.go`). Another code may mean ante processing failed and nothing was associated, but not always (an out-of-gas while the message runs also comes after the ante writes), so don't decide from the code. Wait until the transaction is in a block (`seid q tx <hash> --node <cosmos-rpc>`), then check `seid q evm evm-addr <sei1...> --node <cosmos-rpc>`.
 
 ## Node Start (`seid start`)
 

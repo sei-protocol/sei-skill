@@ -12,7 +12,7 @@ Sei had a tokenfactory module that let any account create a native denom of the 
 ## What fails now
 
 - **Every tokenfactory transaction.** `seid tx tokenfactory` (`create-denom`, `update-denom`, `mint`, `burn`, `change-admin`, `set-denom-metadata`) no longer exists. The messages still decode so historical blocks replay, but a new `MsgCreateDenom`, `MsgUpdateDenom`, `MsgMint`, `MsgBurn`, `MsgChangeAdmin`, or `MsgSetDenomMetadata` fails validation with `tokenfactory module is deprecated` before any fee is charged.
-- **Every tokenfactory query.** `seid q tokenfactory` (`params`, `denom-authority-metadata`, `denoms-from-creator`) no longer exists, and a v6.8 node answers store queries for it with `no such store: tokenfactory` at every height. Tokenfactory state from before the upgrade is served by the v6.7.5 frozen node; see "Freeze Height" in [node-operations.md](../ecosystem/node-operations.md).
+- **Every tokenfactory query.** `seid q tokenfactory` (`params`, `denom-authority-metadata`, `denoms-from-creator`) no longer exists, and a v6.8 node answers store queries for it with `no such store: tokenfactory` at every height. Tokenfactory state from before the upgrade is served by frozen nodes: v6.7.5 for heights from the v6.7 upgrade height up to (not including) the v6.8 upgrade height, v6.6.4 for heights below the v6.7 upgrade height. See "Freeze Height" in [node-operations.md](../ecosystem/node-operations.md).
 - **A new ERC20 pointer for a denom.** Pointer creation was retired in v6.8.0 as well; see [overview.md](overview.md).
 
 ## What still works for existing factory denoms

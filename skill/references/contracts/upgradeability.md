@@ -85,7 +85,7 @@ Storing them in upgradeable storage is unnecessary overhead and adds an upgrade 
 
 ### 2. Pointer contract dependencies
 
-If your upgradeable contract holds references to pointer contracts (ERC20↔CW20 bridges), the pointer addresses don't change: no new pointer can be created since v6.8.0, so the one registered for a token is final. Look it up once (`seid q evm pointer` or the PointerView precompile) and treat it as a constant. See [pointers/overview.md](../pointers/overview.md).
+If your upgradeable contract holds references to pointer contracts (ERC20↔CW20 bridges), the pointer addresses don't change: no new pointer can be created since v6.8.0, so the one registered for a token is final. Look it up once and treat it as a constant: `seid q evm pointer` covers every direction, while the PointerView precompile only finds CW→ERC and native-denom pointers (for the CW20 pointer of an ERC20, use `seid q evm pointer ERC20 <address>`). See [pointers/overview.md](../pointers/overview.md).
 
 ### 3. Dual-address system in upgrade authorization
 

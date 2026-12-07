@@ -372,7 +372,7 @@ For results that match the chain below the upgrade height, route those heights t
 
 ## Freeze Height (`--freeze-height` / `freeze-height`)
 
-Stops the node **before executing** a target block while **continuing to serve RPC** (the process and gRPC/JSON-RPC servers keep running). Unlike `halt-height`, which gracefully shuts the node down, freeze mode keeps the node alive and queryable at `freeze-height - 1`.
+Stops the node **before executing** a target block while **continuing to serve RPC** (the process and its RPC servers keep running, including gRPC on the v6.7.x and older releases frozen nodes run). Unlike `halt-height`, which gracefully shuts the node down, freeze mode keeps the node alive and queryable at `freeze-height - 1`.
 
 Enable it via the start flag or the top-level `freeze-height` key in `app.toml` (both default `0` = disabled):
 

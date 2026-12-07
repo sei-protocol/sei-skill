@@ -181,13 +181,13 @@ These lookups still work for pointers registered before v6.8.0. Creating new poi
 
 ### Command groups removed in v6.8.0
 
-`seid` v6.8.0 has no command for any of these, and the chain rejects their transactions:
+`seid` v6.8.0 has no command for any of these. For the module-backed ones the chain also rejects the transactions:
 
 - `seid q oracle` / `seid tx oracle`: the oracle module ([sei-chain#4319](https://github.com/sei-protocol/sei-chain/pull/4319)). Use a third-party oracle; see [oracles.md](../ecosystem/oracles.md).
 - `seid q tokenfactory` / `seid tx tokenfactory`: the tokenfactory module ([sei-chain#4536](https://github.com/sei-protocol/sei-chain/pull/4536)). See [token-factory.md](../pointers/token-factory.md).
 - `seid tx vesting`: the vesting module ([sei-chain#4328](https://github.com/sei-protocol/sei-chain/pull/4328)). The upgrade rewrote the remaining vesting accounts as base accounts.
 - `seid tx evm register-evm-pointer`, `register-cw-pointer`, and `add-erc-native-pointer`: pointer creation is retired ([sei-chain#4198](https://github.com/sei-protocol/sei-chain/pull/4198), [#4230](https://github.com/sei-protocol/sei-chain/pull/4230)).
-- `seid tx evm deploy-wsei`: removed with its bundled WSEI artifacts ([sei-chain#4288](https://github.com/sei-protocol/sei-chain/pull/4288)). Use the deployed WSEI contract; see [integration-defi.md](../ecosystem/integration-defi.md).
+- `seid tx evm deploy-wsei`: a CLI helper, removed with its bundled WSEI artifacts ([sei-chain#4288](https://github.com/sei-protocol/sei-chain/pull/4288)). It sent an ordinary contract deployment, so the chain still accepts one made with other tooling, but use the deployed WSEI contract; see [integration-defi.md](../ecosystem/integration-defi.md).
 
 Oracle and tokenfactory messages still decode, so historical blocks replay, but a new one fails validation with `oracle module is deprecated` or `tokenfactory module is deprecated` before any fee is charged.
 

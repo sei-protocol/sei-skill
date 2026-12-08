@@ -1,6 +1,6 @@
 ---
 title: Oracles on Sei
-description: Chainlink, Pyth Network, API3, and RedStone oracle integrations on Sei EVM — when to use each, setup, and code examples. Plus on-chain randomness, where no VRF serves Sei.
+description: Chainlink, Pyth Network, API3, and RedStone oracle integrations on Sei EVM — when to use each, setup, and code examples. Plus on-chain randomness: Pyth Entropy and Chainlink VRF don't serve Sei.
 ---
 
 # Oracles on Sei
@@ -157,7 +157,11 @@ Sei has no protocol-level source of randomness. `block.prevrandao` (and its alia
 When a dApp needs randomness:
 
 1. **Verify a provider before you recommend it.** The service must list Sei (EVM chain ID `1329`, or `1328` for Sei Testnet) in its own documentation, and a test request must be fulfilled end to end on that network.
-2. **Without a verified provider, commit-reveal is the fallback for low-stakes randomness.** Each participant first commits to a hash of a secret (include their address and a salt in the hash), reveals the secret in a later transaction, and the contract combines the revealed secrets. The last participant to reveal can withhold their reveal to bias the result, so require a deposit that is forfeited on a missed reveal, and do not rely on commit-reveal alone for high-value outcomes.
+2. **Without a verified provider, commit-reveal is the fallback for low-stakes randomness.** It runs in two phases, each with a fixed deadline:
+   - **Commit phase:** each participant submits a hash of a secret. The hash must include the participant's address, a salt, the contract address, and the round ID, so a commitment can't be copied or replayed in another round. Accept no commits after the commit deadline, so nobody can commit after seeing a revealed secret.
+   - **Reveal phase:** each participant reveals their secret before the reveal deadline. After that deadline, the contract settles the round with the secrets it received, so one missing participant can't stall the round.
+
+   The contract combines the revealed secrets into the result. The last participant to reveal can still withhold their reveal to bias the result, so require a deposit that a participant forfeits by missing the reveal deadline. Do not rely on commit-reveal alone for high-value outcomes.
 
 Reference: https://docs.sei.io/evm/differences-with-ethereum#prevrandao
 

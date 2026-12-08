@@ -67,7 +67,7 @@ This Skill covers three overlapping domains. Use it when the user asks for:
 - Integration patterns for DeFi protocols (DragonSwap, Yei, Takara, Saphyre)
 - Bridges (LayerZero V2, Circle CCTP v2 for native USDC; Wormhole verify-first); IBC closed in both directions
 - RPC endpoints — public, community, and paid providers
-- Oracle integration (Chainlink, Pyth, API3, RedStone; native precompile is shut off) and on-chain randomness (no VRF serves Sei)
+- Oracle integration (Chainlink, Pyth, API3, RedStone; native precompile is shut off) and on-chain randomness (Pyth Entropy and Chainlink VRF don't serve Sei)
 - Indexer setup (The Graph, Goldsky, Dune, Moralis, Goldrush)
 - Participation roles (validator, RPC provider, indexer operator, oracle relayer)
 - Grants and builder programs (Sei Foundation, Ecosystem Fund, Creator Fund)

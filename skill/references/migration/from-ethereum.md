@@ -61,7 +61,7 @@ const receipt = await tx.wait(1);    // 1 block ≈ 400ms — fully final
 uint256 rand = uint256(block.prevrandao) % 100;
 ```
 
-Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei, so a VRF-based Ethereum contract can't keep its VRF on Sei. See [On-Chain Randomness](../ecosystem/oracles.md#on-chain-randomness) for what to use instead.
+Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei, so a contract that uses either one on Ethereum needs a different randomness source on Sei. See [On-Chain Randomness](../ecosystem/oracles.md#on-chain-randomness) for what to use instead.
 
 ### 4. COINBASE is Not the Block Proposer
 
@@ -136,7 +136,7 @@ modifier notClosed() { require(!closed, "closed"); _; }
 
 ```
 □ Remove maxFeePerGas / maxPriorityFeePerGas usage
-□ Remove PREVRANDAO randomness → no VRF serves Sei; see oracles.md (On-Chain Randomness)
+□ Remove PREVRANDAO randomness → Pyth Entropy and Chainlink VRF don't serve Sei; see oracles.md (On-Chain Randomness)
 □ Check COINBASE usage — does not return block proposer
 □ Check for blob opcodes (BLOBHASH, BLOBBASEFEE) — not available
 □ Refactor SELFDESTRUCT cleanup → soft-close pattern (EIP-6780 neutered it)

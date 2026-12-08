@@ -37,7 +37,7 @@ Use this Skill when the user asks for:
 - Integration patterns for DeFi protocols (DragonSwap, Yei, Takara, Saphyre)
 - Bridges (LayerZero V2, Circle CCTP v2; Wormhole verify-first); IBC closed in both directions
 - RPC endpoints — public, community, and paid providers + failover patterns
-- Oracle integration (Chainlink, Pyth, API3, RedStone — the native oracle precompile is shut off) and on-chain randomness (no VRF serves Sei)
+- Oracle integration (Chainlink, Pyth, API3, RedStone — the native oracle precompile is shut off) and on-chain randomness (Pyth Entropy and Chainlink VRF don't serve Sei)
 - Indexer setup (The Graph, Goldsky, Dune, Moralis, Goldrush)
 - Node operations (full node setup, state sync, snapshots, `seid` CLI)
 - Validator setup (key management, HSM, slashing, monitoring)

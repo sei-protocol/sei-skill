@@ -29,7 +29,7 @@ This skill provides AI coding assistants with deep knowledge of the Sei ecosyste
 - **DeFi integrations**: DragonSwap, Yei, Takara, Saphyre, Pyth oracles, USDC
 - **Bridges**: LayerZero V2 (OFT), Wormhole, Axelar, CCTP, ThirdWeb (IBC is closed in both directions)
 - **RPC endpoints**: public, community, paid SaaS providers with failover patterns
-- **Oracles**: Chainlink, Pyth, API3, RedStone (the native oracle precompile is retired); on-chain randomness, where no VRF serves Sei
+- **Oracles**: Chainlink, Pyth, API3, RedStone (the native oracle precompile is retired); on-chain randomness, where Pyth Entropy and Chainlink VRF don't serve Sei
 - **Indexers**: The Graph, Goldsky, Dune Analytics, Moralis, Goldrush
 - **Participation roles**: validator, RPC provider, indexer operator, oracle relayer
 - **Grants**: Sei Foundation Grants, Ecosystem Fund, Creator Fund
@@ -299,7 +299,7 @@ Once installed, your AI assistant automatically uses this skill when you ask abo
 | Frontend | **Wagmi + Viem** (React) | Ethers.js v6 |
 | Wallet | **Sei Global Wallet** + MetaMask | Compass, Ledger |
 | Chain config | **@sei-js/precompiles** | Manual RPC config |
-| Randomness | **Commit-reveal** (low stakes only; no VRF serves Sei) | — |
+| Randomness | **Commit-reveal** (low stakes only; Pyth Entropy and Chainlink VRF don't serve Sei) | — |
 | Oracles | **Pyth** (pull) → Chainlink (push) | — |
 | Indexers | **The Graph** (custom queries) / **Goldsky** (real-time) | Dune (analytics) |
 

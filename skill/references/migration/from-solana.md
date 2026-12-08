@@ -370,5 +370,5 @@ function swap(address tokenIn, address tokenOut, uint256 amount) external { ... 
 
 // ❌ PREVRANDAO for randomness
 uint256 rand = uint256(block.prevrandao) % 100;
-// ✅ Use Pyth VRF — see oracles.md
+// ✅ No VRF serves Sei — see oracles.md (On-Chain Randomness)
 ```

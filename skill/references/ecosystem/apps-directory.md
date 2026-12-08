@@ -81,7 +81,7 @@ Integration tip: see [integration-defi.md](integration-defi.md) for router/comet
 | **AIOZ Network** | DePIN for storage + streaming | https://aioz.network | Web3 AI infra |
 | **Alchemy Pay** | Fiat on/off ramp | https://alchemypay.org | Fiat-to-crypto purchases |
 | **Pyth Network** | Price oracles | https://pyth.network | Live on Sei mainnet — see [oracles.md](oracles.md) |
-| **Chainlink** | Price oracles + VRF | https://chain.link | Live on Sei mainnet |
+| **Chainlink** | Price oracles | https://chain.link | Live on Sei mainnet; Chainlink VRF does not support Sei |
 
 ## AI & Agent Tooling
 

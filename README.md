@@ -29,7 +29,7 @@ This skill provides AI coding assistants with deep knowledge of the Sei ecosyste
 - **DeFi integrations**: DragonSwap, Yei, Takara, Saphyre, Pyth oracles, USDC
 - **Bridges**: LayerZero V2 (OFT), Wormhole, Axelar, CCTP, ThirdWeb (IBC is closed in both directions)
 - **RPC endpoints**: public, community, paid SaaS providers with failover patterns
-- **Oracles**: Chainlink, Pyth (+ VRF), API3, RedStone (the native oracle precompile is retired)
+- **Oracles**: Chainlink, Pyth, API3, RedStone (the native oracle precompile is retired); on-chain randomness, where no VRF serves Sei
 - **Indexers**: The Graph, Goldsky, Dune Analytics, Moralis, Goldrush
 - **Participation roles**: validator, RPC provider, indexer operator, oracle relayer
 - **Grants**: Sei Foundation Grants, Ecosystem Fund, Creator Fund
@@ -203,7 +203,7 @@ skill/
         ├── ibc-bridging.md               # IBC closed-state reference
         ├── rpc-providers.md              # Public + paid RPC endpoints
         ├── rpc-agent-skills.md           # 17 canonical RPC skills, retry, response shapes
-        ├── oracles.md                    # Chainlink, Pyth, API3, RedStone, VRF
+        ├── oracles.md                    # Chainlink, Pyth, API3, RedStone, randomness
         ├── indexers.md                   # The Graph, Dune, Goldsky, Moralis, Goldrush
         ├── node-operations.md            # Node setup, sync, snapshots, seictl
         ├── validators.md                 # Key management, HSM, jailing, monitoring
@@ -299,8 +299,8 @@ Once installed, your AI assistant automatically uses this skill when you ask abo
 | Frontend | **Wagmi + Viem** (React) | Ethers.js v6 |
 | Wallet | **Sei Global Wallet** + MetaMask | Compass, Ledger |
 | Chain config | **@sei-js/precompiles** | Manual RPC config |
-| Randomness | **Pyth VRF** | Chainlink VRF |
-| Oracles | **Native precompile** (free) → Pyth (pull) → Chainlink (push) | — |
+| Randomness | **Commit-reveal** (low stakes only; no VRF serves Sei) | — |
+| Oracles | **Pyth** (pull) → Chainlink (push) | — |
 | Indexers | **The Graph** (custom queries) / **Goldsky** (real-time) | Dune (analytics) |
 
 ## Key Technical Facts
@@ -312,7 +312,7 @@ Every answer from this skill applies these Sei-specific facts:
 3. **Use `gasPrice`** (legacy) — Sei does not support EIP-1559 `maxFeePerGas`
 4. **Minimum gas price: 50 gwei**
 5. **Block gas limit: 12.5 M** per block
-6. `PREVRANDAO` is NOT random — use Pyth VRF or Chainlink VRF
+6. `PREVRANDAO` is NOT random — and Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei
 7. `COINBASE` = global fee collector, not block proposer
 8. No base fee burn — all fees to validators
 9. **Dual address system**: `sei1...` + `0x...` from the same key

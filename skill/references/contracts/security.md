@@ -11,19 +11,14 @@ These are unique to Sei and not covered by standard Ethereum security guides.
 
 ### 1. PREVRANDAO is Not Random
 
-`block.prevrandao` on Sei returns a deterministic value derived from block time. It is **not** a source of randomness and can be predicted by validators.
+`block.prevrandao` on Sei returns a deterministic value derived from block time. It is **not** a source of randomness and can be predicted by validators, and the same goes for `blockhash` and `block.timestamp`.
 
 ```solidity
 // ❌ NEVER use for randomness
 uint256 rand = uint256(block.prevrandao) % 100;
-
-// ✅ Use Pyth VRF (callback-based)
-interface IPythRandomness {
-    function requestWithCallback(address provider, bool useBlockHash) external payable returns (uint64 seq);
-}
-
-// ✅ Or Chainlink VRF
 ```
+
+Pyth Entropy (Pyth VRF) and Chainlink VRF do **not** serve Sei, so never recommend either one. For what to do instead, see [On-Chain Randomness](../ecosystem/oracles.md#on-chain-randomness).
 
 ### 2. COINBASE is Not the Block Proposer
 

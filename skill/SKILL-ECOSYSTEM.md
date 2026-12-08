@@ -37,7 +37,7 @@ Use this Skill when the user asks for:
 - Integration patterns for DeFi protocols (DragonSwap, Yei, Takara, Saphyre)
 - Bridges (LayerZero V2, Circle CCTP v2; Wormhole verify-first); IBC closed in both directions
 - RPC endpoints — public, community, and paid providers + failover patterns
-- Oracle integration (Chainlink, Pyth, API3, RedStone, VRF — the native oracle precompile is shut off)
+- Oracle integration (Chainlink, Pyth, API3, RedStone — the native oracle precompile is shut off) and on-chain randomness (no VRF serves Sei)
 - Indexer setup (The Graph, Goldsky, Dune, Moralis, Goldrush)
 - Node operations (full node setup, state sync, snapshots, `seid` CLI)
 - Validator setup (key management, HSM, slashing, monitoring)
@@ -56,7 +56,7 @@ These facts must inform every Sei ecosystem answer:
 2. **Parallel execution (OCC)** — high-throughput protocols must design for non-conflicting state
 3. **SSTORE gas is non-standard (and identical on both networks)** — mainnet and testnet both charge 72,000 gas per write (governance [Proposal #109 (pacific-1)](https://www.mintscan.io/sei/proposals/109); testnet carries the same value with no separate proposal; governance-adjustable)
 4. **Dual address system** — every account has both `sei1...` and `0x...`; cross-VM transfers require association
-5. **PREVRANDAO is NOT random** — use Pyth VRF or Chainlink VRF
+5. **PREVRANDAO is NOT random** — Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei, so never recommend them — see [ecosystem/oracles.md](references/ecosystem/oracles.md#on-chain-randomness)
 6. **No base fee burn** — all fees go to validators; use legacy `gasPrice` at the governance-set, adjustable floor (currently ~50 gwei on mainnet — pacific-1 Proposal #112 / atlantic-2 #244; query `eth_gasPrice` for the live value)
 7. **CosmWasm is deprecated** (SIP-3) — new ecosystem dApps should target EVM
 8. **Chain IDs:** Mainnet `pacific-1` / EVM `1329`; Testnet `atlantic-2` / EVM `1328`

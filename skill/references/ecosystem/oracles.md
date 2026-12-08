@@ -159,7 +159,7 @@ When a dApp needs randomness:
 1. **Verify a provider before you recommend it.** The service must list Sei (EVM chain ID `1329`, or `1328` for Sei Testnet) in its own documentation, and a test request must be fulfilled end to end on that network.
 2. **Without a verified provider, commit-reveal is the fallback for low-stakes randomness.** It runs in two phases, each with a fixed deadline:
    - **Commit phase:** each participant submits a hash of a secret. The hash must include the participant's address, a salt, the contract address, and the round ID, so a commitment can't be copied or replayed in another round. Accept no commits after the commit deadline, so nobody can commit after seeing a revealed secret.
-   - **Reveal phase:** each participant reveals their secret before the reveal deadline. After that deadline, the contract settles the round with the secrets it received, so one missing participant can't stall the round.
+   - **Reveal phase:** opens only after the commit deadline, and the contract rejects any reveal that arrives earlier. Otherwise a secret revealed while commits are still open lets another participant commit a value that steers the result. Each participant reveals their secret before the reveal deadline. After that deadline, the contract settles the round with the secrets it received, so one missing participant can't stall the round.
 
    The contract combines the revealed secrets into the result. The last participant to reveal can still withhold their reveal to bias the result, so require a deposit that a participant forfeits by missing the reveal deadline. Do not rely on commit-reveal alone for high-value outcomes.
 

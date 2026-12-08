@@ -98,7 +98,7 @@ function process(uint256[] memory data) external { /* ... */ }
 
 ## Rule 6: Avoid PREVRANDAO and timestamp-based randomness
 
-`block.prevrandao` on Sei returns a block-time-derived value, **not** RANDAO output. Using it for randomness is a security bug. Use Pyth VRF or Chainlink VRF — see [oracles.md](../ecosystem/oracles.md).
+`block.prevrandao` on Sei returns a block-time-derived value, **not** RANDAO output. Using it for randomness is a security bug. Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei — see [On-Chain Randomness](../ecosystem/oracles.md#on-chain-randomness) for what to use instead.
 
 ## Rule 7: COINBASE is the fee collector, not the proposer
 

@@ -56,7 +56,7 @@ Four top-level sections.
 - Indexer Providers: Dune, GoldRush, Goldsky, Moralis, The Graph
 - Wallet Integrations: Particle, Pimlico, Thirdweb
 - Bridging: LayerZero V2, Thirdweb
-- Oracles & VRF: API3, Chainlink, Pyth, RedStone, Pyth VRF
+- Oracles: API3, Chainlink, Pyth, RedStone
 - AI Tooling: Cambrian Agent Kit, **MCP Server**, Agentic Wallets, x402 Protocol
 - Reference: RPC, Tokens, **Ecosystem Contracts** (`/evm/ecosystem-contracts`), Networks, USDC Integration, Ledger Setup
 

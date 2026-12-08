@@ -1,6 +1,6 @@
 ---
 title: Oracles on Sei
-description: Chainlink, Pyth Network, API3, and RedStone oracle integrations on Sei EVM — when to use each, setup, and code examples. Plus Pyth VRF for on-chain randomness.
+description: Chainlink, Pyth Network, API3, and RedStone oracle integrations on Sei EVM — when to use each, setup, and code examples. Plus on-chain randomness: Pyth Entropy and Chainlink VRF don't serve Sei.
 ---
 
 # Oracles on Sei
@@ -15,7 +15,7 @@ description: Chainlink, Pyth Network, API3, and RedStone oracle integrations on 
 | **RedStone** | On-demand, modular, custom feeds | Pull (wrap tx with price data) |
 | **Native Oracle** (`0x…1008`) | ❌ **Retired (shut off July 2026) — queries revert; do not use** | — |
 
-> **NEVER use `block.prevrandao` or `block.timestamp` for randomness** — use Pyth VRF or Chainlink VRF instead.
+> **NEVER use `block.prevrandao` or `block.timestamp` for randomness.** Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei — see [On-Chain Randomness](#on-chain-randomness).
 
 > **❌ The native Oracle precompile (`0x…1008`) is retired (shut off July 2026) — every data query reverts with `oracle precompile is retired; oracle data queries are disabled`.** It's gone, not merely deprecated: the revert bubbles up, so any contract path that still reads it breaks. Use a third-party oracle (Chainlink, Pyth, API3, RedStone) for every feed — covered below.
 
@@ -146,39 +146,24 @@ contract PythConsumer {
 }
 ```
 
-## Pyth VRF (Verifiable Randomness)
+## On-Chain Randomness
 
-For on-chain randomness — use Pyth VRF instead of `block.prevrandao`.
+Sei has no protocol-level source of randomness. `block.prevrandao` (and its alias `DIFFICULTY`) returns a value derived from block time, and `blockhash` and `block.timestamp` are just as predictable. Never derive value-bearing randomness from any of them.
 
-```solidity
-pragma solidity ^0.8.28;
+> **❌ Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei — never recommend either one.**
+> - **Pyth Entropy:** the default provider on Sei's Entropy contracts points at Pyth's Fortuna keeper, which answers `The chain id is not supported` for `sei-evm` and `sei-evm-testnet`. Randomness requests on Sei are never fulfilled.
+> - **Chainlink VRF v2.5:** Sei is not on Chainlink's [VRF supported networks](https://docs.chain.link/vrf/v2-5/supported-networks) list.
 
-interface IPythRandomness {
-    function requestWithCallback(
-        address provider,
-        bool useBlockHash
-    ) external payable returns (uint64 sequenceNumber);
-}
+When a dApp needs randomness:
 
-contract PythVRFConsumer {
-    IPythRandomness constant PYTH = IPythRandomness(PYTH_ENTROPY_ADDRESS);
-    address constant ENTROPY_PROVIDER = 0x52DeaA1c84233F7bb8C8A45baeDE41091c616506;
+1. **Verify a provider before you recommend it.** The service must list Sei (EVM chain ID `1329`, or `1328` for Sei Testnet) in its own documentation, and a test request must be fulfilled end to end on that network.
+2. **Without a verified provider, commit-reveal is the fallback for low-stakes randomness.** It runs in two phases, each with a fixed deadline:
+   - **Commit phase:** each participant submits a hash of a secret. The hash must include the participant's address, a salt, the contract address, and the round ID, so a commitment can't be copied or replayed in another round. Accept no commits after the commit deadline, so nobody can commit after seeing a revealed secret.
+   - **Reveal phase:** opens only after the commit deadline, and the contract rejects any reveal that arrives earlier. Otherwise a secret revealed while commits are still open lets another participant commit a value that steers the result. Each participant reveals their secret before the reveal deadline. After that deadline, the contract settles the round with the secrets it received, so one missing participant can't stall the round.
 
-    function requestRandom() external payable {
-        PYTH.requestWithCallback{value: msg.value}(ENTROPY_PROVIDER, false);
-    }
+   The contract combines the revealed secrets into the result. The last participant to reveal can still withhold their reveal to bias the result, so require a deposit that a participant forfeits by missing the reveal deadline. Do not rely on commit-reveal alone for high-value outcomes.
 
-    // Called by Pyth when randomness is ready
-    function entropyCallback(
-        uint64 sequenceNumber,
-        address provider,
-        bytes32 randomNumber
-    ) external {
-        // Use randomNumber as your random value
-        uint256 result = uint256(randomNumber) % 100; // 0-99
-    }
-}
-```
+Reference: https://docs.sei.io/evm/differences-with-ethereum#prevrandao
 
 ---
 
@@ -251,6 +236,6 @@ await wrappedContract.getPriceFromPayload();
 |---|---|---|---|---|---|
 | Update frequency | Per epoch | Per heartbeat | On demand | Per heartbeat | Per tx |
 | Staleness risk | Low | Low | User-controlled | Low | None (per tx) |
-| Randomness (VRF) | No | Yes | Yes | No | No |
+| Randomness (VRF) on Sei | No | No | No | No | No |
 | Gas cost | Very low (precompile) | Low (view) | Medium (push fee) | Low (view) | Low (calldata) |
 | Setup complexity | None | Low | Medium | Low | Medium |

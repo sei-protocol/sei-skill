@@ -67,7 +67,7 @@ This Skill covers three overlapping domains. Use it when the user asks for:
 - Integration patterns for DeFi protocols (DragonSwap, Yei, Takara, Saphyre)
 - Bridges (LayerZero V2, Circle CCTP v2 for native USDC; Wormhole verify-first); IBC closed in both directions
 - RPC endpoints — public, community, and paid providers
-- Oracle integration (Chainlink, Pyth, API3, RedStone, VRF; native precompile is shut off)
+- Oracle integration (Chainlink, Pyth, API3, RedStone; native precompile is shut off) and on-chain randomness (Pyth Entropy and Chainlink VRF don't serve Sei)
 - Indexer setup (The Graph, Goldsky, Dune, Moralis, Goldrush)
 - Participation roles (validator, RPC provider, indexer operator, oracle relayer)
 - Grants and builder programs (Sei Foundation, Ecosystem Fund, Creator Fund)
@@ -84,7 +84,7 @@ These facts must inform every answer involving Sei code or configuration:
 2. **Parallel execution (OCC)** — minimize shared storage writes; partition state by user/asset/id; avoid hot globals written by many users
 3. **SSTORE gas cost is non-standard (and identical on both networks)** — mainnet (pacific-1) and testnet (atlantic-2) both charge 72,000 gas per write (set by governance [Proposal #109 (pacific-1)](https://www.mintscan.io/sei/proposals/109); testnet carries the same value with no separate proposal); governance-adjustable. A `forge --gas-report --fork-url` uses revm's standard EVM schedule and shows ~22,100, *not* Sei's cost — use a live `eth_estimateGas` against a Sei RPC for the real value
 4. **Dual address system** — every account has both a `sei1...` bech32 address and a `0x...` EVM address derived from the same public key; they must be **associated** before cross-VM token transfers work
-5. **PREVRANDAO is NOT random** — it returns a block-time-derived value; always use oracle VRF (Pyth VRF or Chainlink VRF) for on-chain randomness
+5. **PREVRANDAO is NOT random** — it returns a block-time-derived value. Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei, so never recommend them; see [ecosystem/oracles.md](references/ecosystem/oracles.md#on-chain-randomness) for what to use instead
 6. **COINBASE = fee collector** — always returns the global fee collector address, not the block proposer; do not use it for proposer identity
 7. **No base fee burn** — all fees go to validators; prefer `gasPrice` (legacy transactions); `maxFeePerGas`/`maxPriorityFeePerGas` can be omitted as EIP-1559 priority fee mechanics don't apply
 8. **CosmWasm is deprecated** (SIP-3) — focus on EVM; CosmWasm precompiles are retained for legacy support only; new contracts should be EVM-only
@@ -213,7 +213,7 @@ When implementing changes, provide:
 - **Payments (USDC + x402):** [ecosystem/payments.md](references/ecosystem/payments.md)
 - **RPC endpoints — public, community, paid:** [ecosystem/rpc-providers.md](references/ecosystem/rpc-providers.md)
 - **RPC agent skills (17 canonical patterns, retry, response shapes):** [ecosystem/rpc-agent-skills.md](references/ecosystem/rpc-agent-skills.md)
-- **Oracles:** [ecosystem/oracles.md](references/ecosystem/oracles.md) — Chainlink, Pyth, API3, RedStone, VRF
+- **Oracles:** [ecosystem/oracles.md](references/ecosystem/oracles.md) — Chainlink, Pyth, API3, RedStone, on-chain randomness
 - **Indexers:** [ecosystem/indexers.md](references/ecosystem/indexers.md) — The Graph, Goldsky, Dune, Moralis, Goldrush
 - **Node operations:** [ecosystem/node-operations.md](references/ecosystem/node-operations.md) — setup, sync, snapshots, seictl
 - **Validators:** [ecosystem/validators.md](references/ecosystem/validators.md) — key management, HSM, slashing, monitoring

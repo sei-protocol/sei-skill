@@ -54,7 +54,7 @@ These facts must inform every answer involving Sei code or configuration:
 2. **Parallel execution (OCC)** — minimize shared storage writes; partition state by user/asset/id; avoid hot globals
 3. **SSTORE gas is non-standard (and identical on both networks)** — mainnet (pacific-1) and testnet (atlantic-2) both charge 72,000 gas per write (governance [Proposal #109 (pacific-1)](https://www.mintscan.io/sei/proposals/109); testnet carries the same value with no separate proposal; governance-adjustable); a `forge --gas-report --fork-url` shows revm's ~22,100, not Sei's cost — use live `eth_estimateGas`
 4. **Dual address system** — every account has both `sei1...` (bech32) and `0x...` (EVM); they must be **associated** before cross-VM token transfers
-5. **PREVRANDAO is NOT random** — block-time-derived; always use Pyth VRF or Chainlink VRF for randomness
+5. **PREVRANDAO is NOT random** — block-time-derived; Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei, so never recommend them — see [ecosystem/oracles.md](references/ecosystem/oracles.md#on-chain-randomness)
 6. **COINBASE = fee collector** — global fee collector address, not the block proposer
 7. **No base fee burn** — all fees go to validators; prefer legacy `gasPrice`; EIP-1559 priority fee mechanics don't apply
 8. **CosmWasm is deprecated** (SIP-3) — focus on EVM; CosmWasm precompiles retained for legacy support only

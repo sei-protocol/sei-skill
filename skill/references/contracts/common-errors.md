@@ -176,7 +176,7 @@ balances[c] = z;
 
 ### Random numbers are predictable
 **Cause**: `block.prevrandao` on Sei returns a deterministic value derived from block time — NOT cryptographically random.  
-**Fix**: Use Pyth VRF or Chainlink VRF. See `oracles.md`.
+**Fix**: Don't derive randomness from block values. Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei — see [On-Chain Randomness](../ecosystem/oracles.md#on-chain-randomness) for what to use instead.
 
 ### `block.coinbase` returns wrong address
 **Cause**: On Sei, `block.coinbase` returns the global fee collector address, not the block proposer. There is no block proposer in the traditional EVM sense.  

@@ -28,7 +28,7 @@ description: How Sei's EVM differs from Ethereum — opcodes, gas model, finalit
 
 | Opcode | Sei Behavior | Ethereum Behavior | Notes |
 |---|---|---|---|
-| `PREVRANDAO` | Value derived from block time | RANDAO mix (EIP-4399) | **NOT random** — use oracle VRF |
+| `PREVRANDAO` | Value derived from block time | RANDAO mix (EIP-4399) | **NOT random** — Pyth Entropy and Chainlink VRF don't serve Sei; see oracles.md |
 | `DIFFICULTY` | Alias of PREVRANDAO | Alias of PREVRANDAO | Same as above |
 | `COINBASE` | Always the global fee collector address | Block proposer (miner) address | Do not assume it's the validator |
 | `BASEFEE` | Returns base fee; no burn | Returns base fee; portion burned | Legacy txs must specify ≥ 50 gwei |
@@ -86,12 +86,9 @@ for (uint i = 0; i < newScores.length; i++) {
 ```solidity
 // NEVER use for randomness:
 uint256 rand = uint256(block.prevrandao); // derived from block time, predictable
-
-// ALWAYS use an oracle VRF:
-// - Pyth Network VRF
-// - Chainlink VRF
-// See oracles.md for integration examples
 ```
+
+Pyth Entropy (Pyth VRF) and Chainlink VRF do not serve Sei. See [On-Chain Randomness](../ecosystem/oracles.md#on-chain-randomness) in oracles.md for what to use instead.
 
 ### Non-EVM Transaction Effects on EVM State
 ```javascript
@@ -226,7 +223,7 @@ enabled_legacy_sei_apis = [
 - ✅ Redeploy to testnet first; most contracts need no changes
 - ✅ Remove EIP-1559 fee UI; use single `gasPrice` input
 - ✅ Remove "safe"/"finalized" confirmation logic; treat all confirmed blocks as final
-- ✅ Replace PREVRANDAO/DIFFICULTY randomness with oracle VRF
+- ✅ Replace PREVRANDAO/DIFFICULTY randomness (Pyth Entropy and Chainlink VRF don't serve Sei — see oracles.md, On-Chain Randomness)
 - ✅ Audit SSTORE usage — both networks charge 72k gas per write (governance-adjustable); restructure if needed
 - ✅ Do not assume COINBASE is the validator/proposer
 - ✅ Remove blob-related code (EIP-4844 not supported)

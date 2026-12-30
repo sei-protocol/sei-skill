@@ -11,7 +11,7 @@ Sei uses **delegated proof-of-stake (dPoS)**:
 - Token holders delegate to validators, who sign blocks
 - Delegators earn proportional rewards from gas fees and genesis unlocks
 - **No slashing of funds** — jailed validators lose rewards but not stake
-- Unbonding period: **7 days**, set by [SIP-7](https://github.com/sei-protocol/sips/blob/main/sips/sip-7.md) through [Proposal 131](https://seistream.app/proposals/131) on November 30, 2026. It was 21 days before. Undelegations and redelegations created before Proposal 131 took effect still complete after 21 days, so read each entry's completion time from the chain instead of computing it
+- Unbonding period: **7 days**, set by [SIP-7](https://github.com/sei-protocol/sips/blob/main/sips/sip-0007.md) through [Proposal 131](https://seistream.app/proposals/131) on November 30, 2026. It was 21 days before. Undelegations and redelegations created before Proposal 131 took effect still complete after 21 days, so read each entry's completion time from the chain instead of computing it
 
 ---
 
